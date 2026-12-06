@@ -50,11 +50,19 @@
 
 ---
 
-## 美术与结构预览 / Visual & Structure Showcase
+## 美术、3D 模型、生物与结构预览 / Visual & Structure Showcase
 
-![Soulfire Pixel Art Sheet](docs/textures_qa_sheet.png)
+### 01. 全部像素贴图总览（11 物品 + 18 方块 + 3 实体 UV）
+![Soulfire Textures Catalog](docs/showcase/01_textures_catalog.png)
 
-- 全部 18 个方块贴图、11 个物品贴图、3 套实体贴图（严格对齐原版 Blaze / Skeleton UV）、18 个定制 3D 方块模型以及 `13×19×13` 灵魂沙峡谷「泣魂塔」结构均采用原版风（Jappa Style）像素工艺制作。
+### 02. 全定制 3D 方块模型状态实机渲染（6 方块 · 12 状态）
+![Soulfire 3D Blocks Showcase](docs/showcase/02_3d_blocks_showcase.png)
+
+### 03. 3D 生物模型状态机与投射物家族
+![Soulfire 3D Entities Showcase](docs/showcase/03_3d_entities_showcase.png)
+
+### 04. 灵魂沙峡谷结构：泣魂塔（`13×19×13` · 1,556 方块）
+![Crying Soul Tower Structure](docs/showcase/04_crying_soul_tower_structure.png)
 
 ---
 
