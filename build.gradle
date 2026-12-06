@@ -1,0 +1,55 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.147'
+}
+
+version = '1.0.0'
+group = 'com.soulfire'
+
+base {
+    archivesName = 'soulfire'
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.aliyun.com/nexus/content/groups/public/' }
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = '21.1.250'
+
+    parchment {
+        minecraftVersion = '1.21.1'
+        mappingsVersion = '2024.11.17'
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = file('run')
+            jvmArguments.addAll('-Xmx1024M', '-Xms256M')
+            logLevel = org.slf4j.event.Level.INFO
+        }
+        server {
+            server()
+            gameDirectory = file('run-server')
+            jvmArguments.addAll('-Xmx1024M', '-Xms256M')
+            programArgument '--nogui'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        soulfire {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+    options.compilerArgs.add('-Xlint:deprecation')
+}

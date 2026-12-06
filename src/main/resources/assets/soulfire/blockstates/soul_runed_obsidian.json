@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "activated=false": {
+      "model": "soulfire:block/soul_runed_obsidian"
+    },
+    "activated=true": {
+      "model": "soulfire:block/soul_runed_obsidian_activated"
+    }
+  }
+}

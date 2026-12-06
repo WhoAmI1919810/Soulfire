@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "soulfire:block/soul_rod"
+    },
+    "facing=down": {
+      "model": "soulfire:block/soul_rod",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "soulfire:block/soul_rod",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "soulfire:block/soul_rod",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "soulfire:block/soul_rod",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "soulfire:block/soul_rod",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "soulfire:block/soul_anchor_base"
+      }
+    },
+    {
+      "when": {
+        "charges": "1|2|3|4"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_anchor_charge_1"
+      }
+    },
+    {
+      "when": {
+        "charges": "2|3|4"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_anchor_charge_2"
+      }
+    },
+    {
+      "when": {
+        "charges": "3|4"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_anchor_charge_3"
+      }
+    },
+    {
+      "when": {
+        "charges": "4"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_anchor_charge_4"
+      }
+    },
+    {
+      "when": {
+        "has_soul": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_anchor_soul_orb"
+      }
+    }
+  ]
+}

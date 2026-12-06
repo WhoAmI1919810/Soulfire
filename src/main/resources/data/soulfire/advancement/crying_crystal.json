@@ -1,0 +1,31 @@
+{
+  "parent": "soulfire:root",
+  "display": {
+    "icon": {
+      "id": "soulfire:crying_soul_crystal"
+    },
+    "title": {
+      "translate": "advancement.soulfire.crying_crystal.title"
+    },
+    "description": {
+      "translate": "advancement.soulfire.crying_crystal.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "get_crystal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "soulfire:crying_soul_crystal"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

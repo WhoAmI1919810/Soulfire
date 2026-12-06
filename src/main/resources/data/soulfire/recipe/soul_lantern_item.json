@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "CLC",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "soulfire:soul_blaze_powder"
+    },
+    "C": {
+      "item": "soulfire:crying_soul_crystal"
+    },
+    "L": {
+      "item": "minecraft:soul_lantern"
+    }
+  },
+  "result": {
+    "id": "soulfire:soul_lantern_item",
+    "count": 1
+  }
+}

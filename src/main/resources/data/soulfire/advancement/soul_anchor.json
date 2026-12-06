@@ -1,0 +1,31 @@
+{
+  "parent": "soulfire:crying_crystal",
+  "display": {
+    "icon": {
+      "id": "soulfire:soul_anchor"
+    },
+    "title": {
+      "translate": "advancement.soulfire.soul_anchor.title"
+    },
+    "description": {
+      "translate": "advancement.soulfire.soul_anchor.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "get_anchor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "soulfire:soul_anchor"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

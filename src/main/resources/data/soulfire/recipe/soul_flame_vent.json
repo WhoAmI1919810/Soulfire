@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BOB",
+    "BRD",
+    "BGB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:polished_basalt"
+    },
+    "O": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "R": {
+      "item": "soulfire:soul_blaze_rod"
+    },
+    "D": {
+      "item": "minecraft:dispenser"
+    },
+    "G": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "soulfire:soul_flame_vent",
+    "count": 1
+  }
+}

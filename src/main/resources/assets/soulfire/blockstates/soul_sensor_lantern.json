@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "hanging=false,lit=false": {
+      "model": "soulfire:block/soul_sensor_lantern"
+    },
+    "hanging=false,lit=true": {
+      "model": "soulfire:block/soul_sensor_lantern_lit"
+    },
+    "hanging=true,lit=false": {
+      "model": "soulfire:block/soul_sensor_lantern_hanging"
+    },
+    "hanging=true,lit=true": {
+      "model": "soulfire:block/soul_sensor_lantern_hanging_lit"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " CC",
+    " OR",
+    "R  "
+  ],
+  "key": {
+    "C": {
+      "item": "soulfire:crying_soul_crystal"
+    },
+    "O": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "R": {
+      "item": "soulfire:soul_blaze_rod"
+    }
+  },
+  "result": {
+    "id": "soulfire:soul_staff",
+    "count": 1
+  }
+}

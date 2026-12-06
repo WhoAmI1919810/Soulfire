@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "soulfire:soul_anchor",
+    "soulfire:soul_brazier",
+    "soulfire:soul_flame_vent",
+    "soulfire:soul_sensor_lantern",
+    "soulfire:soul_runed_obsidian"
+  ]
+}

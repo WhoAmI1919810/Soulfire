@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "soulfire"
+version = "1.0.0"
+displayName = "Soulfire"
+authors = "WhoAmI1919810"
+description = """
+A vanilla-plus Minecraft 1.21.1 (NeoForge) expansion centered on Soul Fire, Soul Burn combat loops, Crying Obsidian catalysis, cross-dimensional Soul Anchors, Soul Blaze ecology, and Soul Sand Valley exploration.
+"""
+
+[[mixins]]
+config = "soulfire.mixins.json"
+
+[[dependencies.soulfire]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.soulfire]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"

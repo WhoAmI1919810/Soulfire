@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "ELE",
+    " R "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "E": {
+      "item": "soulfire:eye_of_soul"
+    },
+    "L": {
+      "item": "minecraft:soul_lantern"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "soulfire:soul_sensor_lantern",
+    "count": 1
+  }
+}

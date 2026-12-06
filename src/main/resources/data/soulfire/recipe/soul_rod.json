@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "R",
+    "O"
+  ],
+  "key": {
+    "R": {
+      "item": "soulfire:soul_blaze_rod"
+    },
+    "O": {
+      "item": "minecraft:crying_obsidian"
+    }
+  },
+  "result": {
+    "id": "soulfire:soul_rod",
+    "count": 4
+  }
+}

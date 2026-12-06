@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=north,powered=false": {
+      "model": "soulfire:block/soul_flame_vent"
+    },
+    "facing=north,powered=true": {
+      "model": "soulfire:block/soul_flame_vent_active"
+    },
+    "facing=south,powered=false": {
+      "model": "soulfire:block/soul_flame_vent",
+      "y": 180
+    },
+    "facing=south,powered=true": {
+      "model": "soulfire:block/soul_flame_vent_active",
+      "y": 180
+    },
+    "facing=west,powered=false": {
+      "model": "soulfire:block/soul_flame_vent",
+      "y": 270
+    },
+    "facing=west,powered=true": {
+      "model": "soulfire:block/soul_flame_vent_active",
+      "y": 270
+    },
+    "facing=east,powered=false": {
+      "model": "soulfire:block/soul_flame_vent",
+      "y": 90
+    },
+    "facing=east,powered=true": {
+      "model": "soulfire:block/soul_flame_vent_active",
+      "y": 90
+    },
+    "facing=up,powered=false": {
+      "model": "soulfire:block/soul_flame_vent",
+      "x": 270
+    },
+    "facing=up,powered=true": {
+      "model": "soulfire:block/soul_flame_vent_active",
+      "x": 270
+    },
+    "facing=down,powered=false": {
+      "model": "soulfire:block/soul_flame_vent",
+      "x": 90
+    },
+    "facing=down,powered=true": {
+      "model": "soulfire:block/soul_flame_vent_active",
+      "x": 90
+    }
+  }
+}

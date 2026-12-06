@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "O O",
+    "BSB",
+    "BPB"
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:crying_obsidian"
+    },
+    "B": {
+      "item": "minecraft:polished_basalt"
+    },
+    "S": {
+      "item": "minecraft:soul_soil"
+    },
+    "P": {
+      "item": "soulfire:soul_blaze_powder"
+    }
+  },
+  "result": {
+    "id": "soulfire:soul_brazier",
+    "count": 1
+  }
+}

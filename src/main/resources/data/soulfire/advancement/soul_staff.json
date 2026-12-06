@@ -1,0 +1,31 @@
+{
+  "parent": "soulfire:soul_blaze_rod",
+  "display": {
+    "icon": {
+      "id": "soulfire:soul_staff"
+    },
+    "title": {
+      "translate": "advancement.soulfire.soul_staff.title"
+    },
+    "description": {
+      "translate": "advancement.soulfire.soul_staff.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "get_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "soulfire:soul_staff"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
