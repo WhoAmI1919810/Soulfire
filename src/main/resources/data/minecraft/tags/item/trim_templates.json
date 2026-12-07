@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "soulfire:soulfire_armor_trim_smithing_template",
+    "soulfire:sovereign_armor_trim_smithing_template"
+  ]
+}

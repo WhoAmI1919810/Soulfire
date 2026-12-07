@@ -40,7 +40,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Soul Anchor (泣魂碑 / 保魂锚) — SM-2 block implementation.
- * Safe in ALL dimensions (never explodes), stores cross-dimension death drops & 70% XP.
+ * Safe in ALL dimensions (never explodes), stores cross-dimension death drops & 50% XP
+ * (1 charge for normal deaths, 2 charges for lava/void deaths).
  */
 public class SoulAnchorBlock extends BaseEntityBlock {
     public static final MapCodec<SoulAnchorBlock> CODEC = simpleCodec(SoulAnchorBlock::new);
@@ -88,13 +89,15 @@ public class SoulAnchorBlock extends BaseEntityBlock {
         return createTickerHelper(type, ModBlockEntities.SOUL_ANCHOR.get(), SoulAnchorBlockEntity::serverTick);
     }
 
+    public static final int LANTERN_CHARGE_COST = 8;
+
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
         int currentCharges = state.getValue(CHARGES);
 
-        // 1. Charge with Soul Blaze Powder (+1)
-        if (stack.is(ModItems.SOUL_BLAZE_POWDER.get()) && currentCharges < 4) {
+        // 1. Charge with Crying Soul Crystal (+1)
+        if (stack.is(ModItems.CRYING_SOUL_CRYSTAL.get()) && currentCharges < 4) {
             if (!level.isClientSide && level instanceof ServerLevel sl) {
                 addCharge(sl, pos, state, 1);
                 if (!player.getAbilities().instabuild) stack.shrink(1);
@@ -104,21 +107,13 @@ public class SoulAnchorBlock extends BaseEntityBlock {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        // 2. Charge with Crying Soul Crystal (+2)
-        if (stack.is(ModItems.CRYING_SOUL_CRYSTAL.get()) && currentCharges < 4) {
+        // 2. Charge from Soul Lantern Item (8 stored embers -> +1 charge; ignore deployed/disabled lantern)
+        if (stack.is(ModItems.SOUL_LANTERN_ITEM.get())
+                && !SoulLanternItem.isDeployed(stack)
+                && currentCharges < 4
+                && SoulLanternItem.getCharges(stack) >= LANTERN_CHARGE_COST) {
             if (!level.isClientSide && level instanceof ServerLevel sl) {
-                addCharge(sl, pos, state, 2);
-                if (!player.getAbilities().instabuild) stack.shrink(1);
-                player.displayClientMessage(Component.translatable("message.soulfire.anchor_charged",
-                        Math.min(4, currentCharges + 2)), true);
-            }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
-        }
-
-        // 3. Charge from Soul Lantern Item
-        if (stack.is(ModItems.SOUL_LANTERN_ITEM.get()) && currentCharges < 4 && SoulLanternItem.getCharges(stack) > 0) {
-            if (!level.isClientSide && level instanceof ServerLevel sl) {
-                SoulLanternItem.addCharges(stack, -1);
+                SoulLanternItem.addCharges(stack, -LANTERN_CHARGE_COST);
                 addCharge(sl, pos, state, 1);
                 player.displayClientMessage(Component.translatable("message.soulfire.anchor_charged",
                         Math.min(4, currentCharges + 1)), true);

@@ -1,0 +1,8 @@
+{
+  "asset_id": "soulfire:sovereign",
+  "decal": false,
+  "description": {
+    "translate": "trim_pattern.soulfire.sovereign"
+  },
+  "template_item": "soulfire:sovereign_armor_trim_smithing_template"
+}

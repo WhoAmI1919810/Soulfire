@@ -545,27 +545,26 @@ def build_sheet_1_textures():
     cv = Canvas(1800, 1440)
     cv.draw_header(
         "Soulfire (魂焰) · 资产参考图 01 — 全部像素贴图总览",
-        "11 项道具贴图 · 18 项方块贴图 · 3 套实体贴图（Jappa 原版风 16×16 / 64×32，由 Codex gpt-6.2-astra 精绘）"
+        "10 项道具贴图 · 18 项方块贴图（含 4 项 .mcmeta 动态帧）· 4 套实体贴图（含不灭枯骨自发光 EyesLayer）"
     )
 
-    # Section A: 11 Items
+    # Section A: 10 Items (no food items)
     cv.draw_text("一、物品与工具贴图 (Items — 16×16 RGBA)", 44, 114, "WenQuanYi Zen Hei Bold 18", (0.35, 0.94, 1.0, 1.0))
     items = [
-        ("soul_blaze_rod", "灵魂烈焰棒", "核心材料 / 附魔升级催化"),
-        ("soul_blaze_powder", "灵魂烈焰粉", "充能 / 酿造灵视 / 合成"),
-        ("crying_soul_crystal", "泣魂晶", "紫泪淬火结晶 / 高阶催化"),
-        ("soul_ember_dust", "余魂微尘", "余烬副产物 / 净化掉落"),
-        ("soul_staff", "招魂权杖", "右键火球 / 潜行引爆魂焰迸裂"),
-        ("soul_lantern_item", "招魂提灯", "自动吸取余魂 / 便携充能"),
+        ("soul_blaze_rod", "灵魂烈焰棒", "核心材料 / 铁砧附魔升级催化"),
+        ("soul_blaze_powder", "灵魂烈焰粉", "泣魂碑充能 / 灵魂火合成"),
+        ("crying_soul_crystal", "泣魂晶", "紫泪淬火结晶 / 镇魂药水催化"),
+        ("soul_ember_dust", "余魂微尘", "净化掉落 / 酿造灵视药水"),
+        ("soul_staff", "招魂权杖", "右键火球 / 9格视野魂焰迸裂"),
+        ("soul_lantern_item", "招魂提灯", "自动吸取余魂 / 副手联动权杖"),
         ("soul_flint_and_steel", "灵魂打火石", "点燃魂火 / 直接施加魂燃"),
         ("soul_fire_charge", "灵魂火焰弹", "右键直抛 / 不破坏方块"),
         ("soul_flare_rocket", "灵魂烟花侦察弹", "升空爆环 / 32格敌怪发光"),
-        ("eye_of_soul", "引魂之眼", "寻泣魂塔 / 远古城市 / 死亡点"),
-        ("soul_seared_meat", "魂炙肉", "丢物淬魂烤肉 / 抗火回复"),
+        ("eye_of_soul", "引魂之眼", "寻泣魂塔 / 废弃传送门 / 回响寻尸"),
     ]
-    cols = 6
-    cw, ch = 274, 166
-    gx, gy = 14, 14
+    cols = 5
+    cw, ch = 330, 166
+    gx, gy = 15, 14
     sx, sy = 44, 148
     for i, (tid, zh, desc) in enumerate(items):
         row, col = divmod(i, cols)
@@ -575,9 +574,9 @@ def build_sheet_1_textures():
         cv.rounded_rect(x + 14, y + 14, 108, 108, 8, fill_rgba=(0.06, 0.06, 0.10, 0.95), stroke_rgba=(0.45, 0.30, 0.65, 0.35), lw=1.0)
         img = TEX.get(f"soulfire:item/{tid}")
         cv.blit_rgba(img, x + 20, y + 20, scale=6.0, nearest=True)
-        cv.draw_text(zh, x + 130, y + 18, "WenQuanYi Zen Hei Bold 12.5", (0.94, 0.98, 1.0, 1.0), width=134)
-        cv.draw_text(tid, x + 130, y + 44, "DejaVu Sans Mono 7.0", (0.48, 0.88, 0.98, 0.95), width=134)
-        cv.draw_text(desc, x + 130, y + 68, "WenQuanYi Zen Hei 10.5", (0.72, 0.76, 0.86, 0.95), width=134)
+        cv.draw_text(zh, x + 132, y + 18, "WenQuanYi Zen Hei Bold 13", (0.94, 0.98, 1.0, 1.0), width=186)
+        cv.draw_text(tid, x + 132, y + 46, "DejaVu Sans Mono 7.8", (0.48, 0.88, 0.98, 0.95), width=186)
+        cv.draw_text(desc, x + 132, y + 72, "WenQuanYi Zen Hei 11", (0.72, 0.76, 0.86, 0.95), width=186)
 
     # Section B: 18 Block Textures
     by0 = 515
@@ -628,7 +627,7 @@ def build_sheet_1_textures():
     cv.rounded_rect(654, ey0 + 36, 590, 290, 12, fill_rgba=(0.11, 0.10, 0.17, 0.92), stroke_rgba=(0.28, 0.82, 0.95, 0.45), lw=1.4)
     cv.rounded_rect(674, ey0 + 72, 384, 192, 8, fill_rgba=(0.06, 0.06, 0.10, 0.95))
     cv.blit_rgba(TEX.get("soulfire:entity/cindered_skeleton"), 674, ey0 + 72, scale=6.0, nearest=True)
-    cv.draw_text("不灭枯骨\ncindered_skeleton\n64×32 UV\n\n焦灰炭化骨骼\n+ 蓝火裂纹眼眶\n+ 魂焰核心肋骨", 1074, ey0 + 68, "WenQuanYi Zen Hei 12", (0.86, 0.94, 1.0, 1.0), width=158)
+    cv.draw_text("不灭枯骨\ncindered_skeleton\n64×32 UV\n\n焦灰炭化骨骼\n+ 自发光 EyesLayer\n+ 魂焰核心肋骨", 1074, ey0 + 68, "WenQuanYi Zen Hei 12", (0.86, 0.94, 1.0, 1.0), width=158)
 
     # Soul Ember 16x16
     cv.rounded_rect(1264, ey0 + 36, 492, 290, 12, fill_rgba=(0.11, 0.10, 0.17, 0.92), stroke_rgba=(0.60, 0.35, 0.92, 0.45), lw=1.4)
@@ -768,6 +767,7 @@ def render_soul_blaze_3d(shielded=True, size=340, yaw_deg=145.0):
 
 def render_cindered_skeleton_3d(ash_pile=False, size=340, yaw_deg=148.0):
     tex = TEX.get("soulfire:entity/cindered_skeleton")
+    eyes_tex = TEX.get("soulfire:entity/cindered_skeleton_eyes")
     if not ash_pile:
         r = IsoRenderer(size, size, yaw_deg=yaw_deg, pitch_deg=18.0, scale=8.2, center=(0, 16.5, 0))
         # Legs (2x12x2)
@@ -782,6 +782,9 @@ def render_cindered_skeleton_3d(ash_pile=False, size=340, yaw_deg=148.0):
                            rotation={"origin": [5.0, 22.0, 0.0], "axis": "x", "angle": -65})
         # Head (8x8x8)
         draw_mc_entity_box(r, tex, (-4.0, 24, -4.0), (8, 8, 8), (0, 0))
+        # Emissive EyesLayer overlay (unshaded full-bright cyan eyes & ribcage soul core!)
+        draw_mc_entity_box(r, eyes_tex, (-4.08, 11.92, -2.08), (8.16, 12.16, 4.16), (16, 16), shade=False)
+        draw_mc_entity_box(r, eyes_tex, (-4.08, 23.92, -4.08), (8.16, 8.16, 8.16), (0, 0), shade=False)
     else:
         # Collapsed ASH_PILE mound (flat bones + glowing cyan embers!)
         r = IsoRenderer(size, size, yaw_deg=yaw_deg, pitch_deg=32.0, scale=9.0, center=(0, 3.5, 0))
@@ -837,7 +840,7 @@ def build_sheet_3_entities():
         ("soulfire:entity/soul_ember", "余魂微粒 (Soul Ember)", "soulfire:soul_ember", "击杀魂燃怪物生成，自动飞向泣魂碑 / 泣曜火盆 / 招魂提灯"),
         ("soulfire:item/soul_fire_charge", "灵魂火焰弹 (Soul Fireball)", "soulfire:soul_fireball", "可近战弹反、不破坏方块；命中魂燃敌人直接引爆魂焰迸裂"),
         ("soulfire:item/soul_flare_rocket", "灵魂侦察弹 (Soul Flare)", "soulfire:soul_flare", "升空 30t 后爆裂为幽蓝光环，令下方 32 格敌对生物发光 12 秒"),
-        ("soulfire:item/eye_of_soul", "引魂之眼 (Eye of Soul)", "soulfire:eye_of_soul", "下界寻泣魂塔 / 主世界寻远古城市 / 潜行指引上次死亡地点"),
+        ("soulfire:item/eye_of_soul", "引魂之眼 (Eye of Soul)", "soulfire:eye_of_soul", "下界寻泣魂塔 / 主世界寻废弃传送门 / 潜行消耗回响碎片寻尸"),
     ]
     pw, ph = 414, 224
     for i, (tkey, title, eid, desc) in enumerate(projs):
@@ -1047,13 +1050,17 @@ def render_tower_view(blocks_map: dict, size_xyz, img_w=820, img_h=780, yaw_deg=
             fspecs = {fn: (t_side, (4, 0, 12, 16)) for fn in ("north", "south", "east", "west", "up")}
             r.draw_box([x + 0.25, y, z + 0.25], [x + 0.75, y + 1.0, z + 0.75], fspecs, shade=True)
         elif kind == "rod":
-            fspecs = {fn: (t_top, (4, 0, 12, 12)) for fn in ("north", "south", "east", "west", "up")}
-            r.draw_box([x + 0.42, y + 0.12, z + 0.42], [x + 0.58, y + 1.0, z + 0.58], fspecs, shade=False)
-            bfspecs = {fn: (t_top, (0, 12, 16, 16)) for fn in ("north", "south", "east", "west", "up")}
-            r.draw_box([x + 0.34, y, z + 0.34], [x + 0.66, y + 0.15, z + 0.66], bfspecs, shade=True)
+            fspecs = {fn: (t_top, (0, 2, 2, 14)) for fn in ("north", "south", "east", "west")}
+            fspecs["up"] = (t_top, (2, 0, 4, 2))
+            r.draw_box([x + 0.4375, y + 0.25, z + 0.4375], [x + 0.5625, y + 1.0, z + 0.5625], fspecs, shade=False)
+            bfspecs = {fn: (t_top, (4, 6, 10, 8)) for fn in ("north", "south", "east", "west")}
+            bfspecs["up"] = (t_top, (4, 0, 10, 6))
+            r.draw_box([x + 0.3125, y, z + 0.3125], [x + 0.6875, y + 0.125, z + 0.6875], bfspecs, shade=True)
         elif kind == "lantern":
-            fspecs = {fn: (t_top, (0, 0, 16, 16)) for fn in ("north", "south", "east", "west", "up", "down")}
-            r.draw_box([x + 0.25, y + 0.05, z + 0.25], [x + 0.75, y + 0.68, z + 0.75], fspecs, shade=False)
+            fspecs = {fn: (t_top, (0, 0, 8, 8)) for fn in ("north", "south", "east", "west")}
+            fspecs["up"] = (t_top, (0, 8, 8, 16))
+            fspecs["down"] = (t_top, (0, 8, 8, 16))
+            r.draw_box([x + 0.25, y + 0.05, z + 0.25], [x + 0.75, y + 0.55, z + 0.75], fspecs, shade=False)
         elif kind == "chain":
             fspecs = {fn: (t_top, (0, 0, 4, 16)) for fn in ("north", "south", "east", "west")}
             r.draw_box([x + 0.44, y, z + 0.44], [x + 0.56, y + 1.0, z + 0.56], fspecs, shade=True)
@@ -1064,8 +1071,6 @@ def render_tower_view(blocks_map: dict, size_xyz, img_w=820, img_h=780, yaw_deg=
             fspecs = {fn: (t_side, (0, 0, 16, 16)) for fn in ("north", "south", "east", "west")}
             fspecs["up"] = (t_top, (0, 0, 16, 16))
             r.draw_box([x + 0.05, y, z + 0.05], [x + 0.95, y + 0.88, z + 0.95], fspecs, shade=True)
-            cf = {fn: (t_extra, (0, 0, 16, 16)) for fn in ("north", "south", "east", "west", "up")}
-            r.draw_box([x + 0.02, y + 0.15, z + 0.02], [x + 0.22, y + 0.85, z + 0.22], cf, shade=False)
         elif kind == "brazier":
             fspecs = {fn: (t_side, (0, 0, 16, 16)) for fn in ("north", "south", "east", "west")}
             fspecs["up"] = (t_top, (0, 0, 16, 16))
@@ -1129,7 +1134,7 @@ def build_sheet_4_structure():
     legend = [
         ("soulfire:block/soul_brazier_side", "泣曜火盆 (6,4,6)", "点燃态 · 中央祭坛"),
         ("minecraft:block/crying_obsidian", "哭泣的黑曜石 (6,6,6)", "悬空 2 格 · 紫泪催化"),
-        ("soulfire:block/soul_anchor_side", "泣魂碑 (5,4,9)", "预充能 1/4 · 后殿神龛"),
+        ("soulfire:block/soul_anchor_side", "泣魂碑 (5,4,9)", "未充能 0/4 · 后殿神龛"),
         ("soulfire:block/soul_sensor_lantern_lit", "窥魂灯 (4,4,9)", "红石探测 · 守望祭坛"),
         ("soulfire:block/soul_rod", "魂焰长烛 ×3", "幽蓝光柱装饰"),
         ("soulfire:block/soul_runed_obsidian_activated", "魂纹黑曜石 ×5", "祭坛基座发光纹路"),

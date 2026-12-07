@@ -23,6 +23,31 @@ public final class ModEnchantments {
             ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "soul_flame")
     );
 
+    public static final ResourceKey<Enchantment> SOUL_REACH = ResourceKey.create(
+            Registries.ENCHANTMENT,
+            ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "soul_reach")
+    );
+
+    public static final ResourceKey<Enchantment> SOUL_KINDLE = ResourceKey.create(
+            Registries.ENCHANTMENT,
+            ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "soul_kindle")
+    );
+
+    public static final ResourceKey<Enchantment> SOUL_ECHO = ResourceKey.create(
+            Registries.ENCHANTMENT,
+            ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "soul_echo")
+    );
+
+    public static final ResourceKey<Enchantment> LANTERN_NOVA = ResourceKey.create(
+            Registries.ENCHANTMENT,
+            ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "lantern_nova")
+    );
+
+    public static final ResourceKey<Enchantment> SOUL_SIPHON = ResourceKey.create(
+            Registries.ENCHANTMENT,
+            ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "soul_siphon")
+    );
+
     public static int getLevel(Level level, ItemStack stack, ResourceKey<Enchantment> key) {
         if (stack.isEmpty()) return 0;
         Optional<Holder.Reference<Enchantment>> holder = level.registryAccess()

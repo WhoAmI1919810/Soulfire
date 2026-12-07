@@ -7,27 +7,45 @@ import com.soulfire.entity.CinderedSkeletonEntity;
 import net.minecraft.client.model.SkeletonModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Renders Cindered Skeleton with charred bone + cyan crack skin;
- * collapses flat & trembles visibly during ASH_PILE phase!
+ * Renders Cindered Skeleton with charred bone + cyan crack skin and an emissive EyesLayer
+ * for its glowing cyan eye sockets & ribcage soulfire core; collapses flat during ASH_PILE phase!
  */
 public class CinderedSkeletonRenderer extends HumanoidMobRenderer<CinderedSkeletonEntity, SkeletonModel<CinderedSkeletonEntity>> {
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "textures/entity/cindered_skeleton.png");
+    private static final RenderType EMISSIVE_EYES = RenderType.eyes(
+            ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "textures/entity/cindered_skeleton_eyes.png"));
 
     public CinderedSkeletonRenderer(EntityRendererProvider.Context context) {
         super(context, new SkeletonModel<>(context.bakeLayer(ModelLayers.SKELETON)), 0.5F);
+        this.addLayer(new CinderedSkeletonEyesLayer(this));
         this.addLayer(new HumanoidArmorLayer<>(
                 this,
                 new SkeletonModel<>(context.bakeLayer(ModelLayers.SKELETON_INNER_ARMOR)),
                 new SkeletonModel<>(context.bakeLayer(ModelLayers.SKELETON_OUTER_ARMOR)),
                 context.getModelManager()
         ));
+    }
+
+    private static final class CinderedSkeletonEyesLayer
+            extends EyesLayer<CinderedSkeletonEntity, SkeletonModel<CinderedSkeletonEntity>> {
+        private CinderedSkeletonEyesLayer(RenderLayerParent<CinderedSkeletonEntity, SkeletonModel<CinderedSkeletonEntity>> parent) {
+            super(parent);
+        }
+
+        @Override
+        public RenderType renderType() {
+            return EMISSIVE_EYES;
+        }
     }
 
     @Override

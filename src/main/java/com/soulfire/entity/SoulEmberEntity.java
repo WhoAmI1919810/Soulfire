@@ -6,6 +6,7 @@ import com.soulfire.block.SoulBrazierBlock;
 import com.soulfire.block.SoulBrazierBlockEntity;
 import com.soulfire.item.SoulLanternItem;
 import com.soulfire.registry.ModBlocks;
+import com.soulfire.registry.ModEnchantments;
 import com.soulfire.registry.ModEntities;
 import com.soulfire.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -70,16 +71,18 @@ public class SoulEmberEntity extends Entity {
             return;
         }
 
-        // Priority 1: Homing to player holding SoulLanternItem with room for charge (within 12m)
+        // Priority 1: Homing to player holding SoulLanternItem with room for charge (base 16m; Soul Siphon I/II -> 22m/28m & +2/+3 charges!)
         Player lanternHolder = findLanternHolder(sl);
         if (lanternHolder != null) {
+            ItemStack lantern = getChargeableLantern(lanternHolder);
+            int siphonLvl = ModEnchantments.getLevel(sl, lantern, ModEnchantments.SOUL_SIPHON);
             Vec3 targetPos = lanternHolder.getEyePosition().subtract(0, 0.35, 0);
-            steerToward(targetPos, 0.34);
-            if (position().distanceToSqr(targetPos) < 1.1) {
-                ItemStack lantern = getChargeableLantern(lanternHolder);
-                if (!lantern.isEmpty() && SoulLanternItem.addCharges(lantern, 1)) {
-                    sl.playSound(null, lanternHolder.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.65F, 1.5F);
-                    sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getY(), getZ(), 6, 0.1, 0.1, 0.1, 0.03);
+            steerToward(targetPos, 0.38 + 0.08 * siphonLvl);
+            if (position().distanceToSqr(targetPos) < 1.25) {
+                int gain = 1 + siphonLvl;
+                if (!lantern.isEmpty() && SoulLanternItem.addCharges(lantern, gain)) {
+                    sl.playSound(null, lanternHolder.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.65F, 1.5F + siphonLvl * 0.1F);
+                    sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getY(), getZ(), 6 + siphonLvl * 3, 0.1, 0.1, 0.1, 0.03);
                     discard();
                     return;
                 }
@@ -125,9 +128,15 @@ public class SoulEmberEntity extends Entity {
 
     @Nullable
     private Player findLanternHolder(ServerLevel sl) {
-        AABB box = getBoundingBox().inflate(12.0);
-        List<Player> players = sl.getEntitiesOfClass(Player.class, box,
-                p -> p.isAlive() && !p.isSpectator() && !getChargeableLantern(p).isEmpty());
+        AABB box = getBoundingBox().inflate(28.0);
+        List<Player> players = sl.getEntitiesOfClass(Player.class, box, p -> {
+            if (!p.isAlive() || p.isSpectator()) return false;
+            ItemStack lantern = getChargeableLantern(p);
+            if (lantern.isEmpty()) return false;
+            int siphonLvl = ModEnchantments.getLevel(sl, lantern, ModEnchantments.SOUL_SIPHON);
+            double range = 16.0 + 6.0 * siphonLvl;
+            return p.distanceToSqr(this) <= range * range;
+        });
         Player best = null;
         double bestDist = Double.MAX_VALUE;
         for (Player p : players) {
@@ -142,11 +151,15 @@ public class SoulEmberEntity extends Entity {
 
     private static ItemStack getChargeableLantern(Player player) {
         ItemStack main = player.getMainHandItem();
-        if (main.is(ModItems.SOUL_LANTERN_ITEM.get()) && SoulLanternItem.getCharges(main) < SoulLanternItem.MAX_CHARGES) {
+        if (main.is(ModItems.SOUL_LANTERN_ITEM.get())
+                && !SoulLanternItem.isDeployed(main)
+                && SoulLanternItem.getCharges(main) < SoulLanternItem.MAX_CHARGES) {
             return main;
         }
         ItemStack off = player.getOffhandItem();
-        if (off.is(ModItems.SOUL_LANTERN_ITEM.get()) && SoulLanternItem.getCharges(off) < SoulLanternItem.MAX_CHARGES) {
+        if (off.is(ModItems.SOUL_LANTERN_ITEM.get())
+                && !SoulLanternItem.isDeployed(off)
+                && SoulLanternItem.getCharges(off) < SoulLanternItem.MAX_CHARGES) {
             return off;
         }
         return ItemStack.EMPTY;
@@ -161,7 +174,8 @@ public class SoulEmberEntity extends Entity {
         for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-12, -5, -12), origin.offset(12, 5, 12))) {
             BlockState st = sl.getBlockState(pos);
             boolean match = (st.is(ModBlocks.SOUL_ANCHOR.get()) && st.getValue(SoulAnchorBlock.CHARGES) < 4)
-                    || (st.is(ModBlocks.SOUL_BRAZIER.get()) && st.getValue(SoulBrazierBlock.LIT));
+                    || (st.is(ModBlocks.SOUL_BRAZIER.get()) && st.getValue(SoulBrazierBlock.LIT)
+                    && sl.getBlockEntity(pos) instanceof SoulBrazierBlockEntity be && be.canAbsorbEmber());
             if (match) {
                 double d = pos.distSqr(origin);
                 if (d < bestDist) {

@@ -1,6 +1,8 @@
 package com.soulfire.registry;
 
 import com.soulfire.SoulfireMod;
+import com.soulfire.block.CinderedSkullBlock;
+import com.soulfire.block.CryingSoulAltarBlock;
 import com.soulfire.block.SoulAnchorBlock;
 import com.soulfire.block.SoulBrazierBlock;
 import com.soulfire.block.SoulFlameVentBlock;
@@ -11,6 +13,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -83,6 +86,33 @@ public final class ModBlocks {
                     .strength(35.0F, 1200.0F)
                     .sound(SoundType.STONE)
                     .lightLevel(state -> state.getValue(SoulRunedObsidianBlock.ACTIVATED) ? 13 : 8))
+    );
+
+    public static final DeferredBlock<CinderedSkullBlock> CINDERED_SKULL = BLOCKS.register(
+            "cindered_skull",
+            () -> new CinderedSkullBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(1.5F, 6.0F)
+                    .sound(SoundType.BONE_BLOCK)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY)
+                    .lightLevel(state -> 7))
+    );
+
+    public static final DeferredBlock<CryingSoulAltarBlock> CRYING_SOUL_ALTAR = BLOCKS.register(
+            "crying_soul_altar",
+            () -> new CryingSoulAltarBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .pushReaction(PushReaction.BLOCK)
+                    .sound(SoundType.STONE)
+                    .noOcclusion()
+                    .lightLevel(state -> {
+                        if (state.getValue(CryingSoulAltarBlock.SUMMONING)) return 15;
+                        int s = state.getValue(CryingSoulAltarBlock.SKULLS);
+                        return 4 + s * 3;
+                    }))
     );
 
     private ModBlocks() {}

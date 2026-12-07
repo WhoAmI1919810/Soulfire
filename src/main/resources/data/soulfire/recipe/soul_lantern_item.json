@@ -1,20 +1,15 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    " P ",
-    "CLC",
-    " P "
+    "CNC",
+    "PLP",
+    "CPC"
   ],
   "key": {
-    "P": {
-      "item": "soulfire:soul_blaze_powder"
-    },
-    "C": {
-      "item": "soulfire:crying_soul_crystal"
-    },
-    "L": {
-      "item": "minecraft:soul_lantern"
-    }
+    "C": { "item": "soulfire:crying_soul_crystal" },
+    "N": { "item": "minecraft:netherite_scrap" },
+    "P": { "item": "soulfire:soul_blaze_powder" },
+    "L": { "item": "minecraft:soul_lantern" }
   },
   "result": {
     "id": "soulfire:soul_lantern_item",

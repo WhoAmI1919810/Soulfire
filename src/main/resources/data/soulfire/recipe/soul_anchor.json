@@ -1,23 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "OCO",
-    "RSR",
+    "CIC",
+    "R*R",
     "OOO"
   ],
   "key": {
-    "O": {
-      "item": "minecraft:crying_obsidian"
-    },
-    "C": {
-      "item": "soulfire:crying_soul_crystal"
-    },
-    "R": {
-      "item": "soulfire:soul_blaze_rod"
-    },
-    "S": {
-      "tag": "minecraft:soul_fire_base_blocks"
-    }
+    "C": { "item": "soulfire:crying_soul_crystal" },
+    "I": { "item": "minecraft:netherite_ingot" },
+    "R": { "item": "soulfire:soul_blaze_rod" },
+    "*": { "item": "minecraft:nether_star" },
+    "O": { "item": "minecraft:crying_obsidian" }
   },
   "result": {
     "id": "soulfire:soul_anchor",

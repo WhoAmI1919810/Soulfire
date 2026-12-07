@@ -1,8 +1,11 @@
 package com.soulfire;
 
 import com.soulfire.entity.CinderedSkeletonEntity;
+import com.soulfire.entity.DarkSoulCoreEntity;
 import com.soulfire.entity.SoulBlazeEntity;
 import com.soulfire.entity.SoulFireballEntity;
+import com.soulfire.entity.SoulSovereignEntity;
+import com.soulfire.entity.SovereignLanternEntity;
 import com.soulfire.registry.ModAttachments;
 import com.soulfire.registry.ModBlockEntities;
 import com.soulfire.registry.ModBlocks;
@@ -74,6 +77,9 @@ public class SoulfireMod {
     private void onEntityAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.SOUL_BLAZE.get(), SoulBlazeEntity.createAttributes().build());
         event.put(ModEntities.CINDERED_SKELETON.get(), CinderedSkeletonEntity.createAttributes().build());
+        event.put(ModEntities.SOUL_SOVEREIGN.get(), SoulSovereignEntity.createAttributes().build());
+        event.put(ModEntities.DARK_SOUL_CORE.get(), DarkSoulCoreEntity.createAttributes().build());
+        event.put(ModEntities.SOVEREIGN_LANTERN.get(), SovereignLanternEntity.createAttributes().build());
     }
 
     private void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -88,7 +94,7 @@ public class SoulfireMod {
                 ModEntities.CINDERED_SKELETON.get(),
                 SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                Monster::checkAnyLightMonsterSpawnRules,
+                CinderedSkeletonEntity::checkCinderedSkeletonSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE
         );
     }

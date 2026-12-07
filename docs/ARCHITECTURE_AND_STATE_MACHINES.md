@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart LR
-    A["Natural Soul Fire / Soul Sand Valley<br/>(Arrow through Soul Fire / Throw-in Infusion)"] --> B["Apply Soul Burn (魂燃)<br/>Cold flame • Penetrates fireImmune • No block grief"]
+    A["Natural Soul Fire / Soul Sand Valley<br/>(Arrow through Soul Fire / Soul-Flint Fire / Soul TNT)"] --> B["Apply Soul Burn (魂燃 MobEffect)<br/>Orbiting blue particles • Breaks fireImmune vs Soul Fire"]
     B --> C{"Combat Interactions"}
     C -->|"Soul Fireball / Soul Staff Shift+Click"| D["Soul Burst (魂焰迸裂)<br/>Cash-out DoT + AoE Spread"]
     C -->|"Target on Soul Sand"| E["Heavy Slow + Enderman Teleport Lock"]
@@ -24,64 +24,65 @@ flowchart LR
 
 ---
 
-## 2. SM-1: Soul Burn (`soulfire:soul_burn`) & Soul Burst (`魂焰迸裂`)
+## 2. SM-1: Soul Burn (`soulfire:soul_burn` MobEffect) vs Soul Fire Ignition & Soul Burst (`魂焰迸裂`)
 
 ### 2.1 Data Ownership & Attachment Schema
+- **Status Effect (`ModMobEffects.SOUL_BURN`, `soulfire:soul_burn`)**:
+  - Harmful `MobEffect` (`0x49F0FF`, `18×18` HUD icon `textures/mob_effect/soul_burn.png`).
+  - Obtained via Deployed Soul Lantern (Soul Burn ONLY, no Soul Fire), Soul-Ignited TNT, Soul-Flint-lit Soul Fire on Soul Sand/Soil (`SoulLitFireSavedData`), Soul Aspect / Soul Flame enchantments, Soul Arrows, Soul Fireballs, and Soul Flint & Steel entity click.
+  - Visualized cleanly by **orbiting blue particles** (zero blocking flame wall).
+  - Breaks fire immunity against Soul Fire DoT and primes the target for Soul Burst (removed on all entities damaged by Soul Burst).
 - **NeoForge Attachment**: `ModAttachments.SOUL_BURN` (`AttachmentType<SoulBurnData>`) attached to `Entity`.
-  - `int ticksRemaining` (`>= 0`): remaining Soul Burn duration in ticks.
+  - `int soulFireTicks` (`>= 0`, serialized as `"ticks"`): remaining blue Soul Fire ignition duration in ticks (strictly separate from the `SOUL_BURN` `MobEffect`!).
   - `int burstCooldown` (`>= 0`): hard anti-recursion lockout after a Soul Burst (`30` ticks = 1.5s).
   - `boolean soulArrow` (`false` default): used on `AbstractArrow` entities infused by passing through Soul Fire or fired with `soulfire:soul_flame`.
-  - `boolean reinforced` (`false` default): set when applied via Soul Aspect II or Soul Soil amplification.
-- **Persistence**: Serialized via `Codec<SoulBurnData>` so relogging / chunk unload preserves active Soul Burn cleanly.
+  - `boolean reinforced` (`false` default): set when applied via Soul Aspect II, deflected Soul Fireball, or double-tapped lone Lantern shot.
+  - `boolean soulTnt` (`false` default): marks a `PrimedTnt` ignited by Soul Fireball / Soul Arrow / Soul Flint & Steel / Deployed Soul Lantern for non-destructive Soul Burn detonation.
+- **Persistence**: Serialized via `Codec<SoulBurnData>` + `SoulLitFireSavedData` per `ServerLevel` for Soul-Flint-lit Soul Fire positions.
 - **Network Sync (`SyncSoulBurnPayload`)**:
-  - Client receives `(int entityId, int ticksRemaining, boolean soulArrow)`.
-  - Sent via `PacketDistributor.sendToPlayersTrackingEntityAndSelf(...)` **only on transitions**:
-    1. `0 -> >0` (ignition)
-    2. `>0 -> 0` (extinguish / cash-out)
-    3. `|syncedTicks - ticksRemaining| >= 40` (significant refresh)
-    4. `PlayerEvent.StartTracking` (newly tracked entity with active Soul Burn or Soul Arrow)
-  - Client decrements `ticksRemaining` smoothly locally for rendering and never spams per-tick packets.
+  - Client receives `(int entityId, int soulFireTicks, boolean soulBurnActive, boolean soulArrow, boolean reinforced, boolean soulTnt)`.
+  - Sent via `PacketDistributor.sendToPlayersTrackingEntityAndSelf(...)` on transitions and `PlayerEvent.StartTracking`.
+  - Client decrements `soulFireTicks` locally while preserving `soulBurnActive` until server signals expiry/removal.
 
 ### 2.2 State Transition Diagram
 
 ```mermaid
 stateDiagram-v2
     [*] --> IDLE
-    IDLE --> SOUL_BURNING : applySoulBurn(ticks)\n[!hasEffect(SOUL_WARD)]
-    SOUL_BURNING --> SOUL_BURNING : tick()\n[ticksRemaining > 0]
-    SOUL_BURNING --> BURST_CASHOUT : hit by SoulFireball OR SoulStaff Shift+RClick\n[burstCooldown == 0]
-    BURST_CASHOUT --> IDLE : ticksRemaining=0, burstCooldown=30\nAoE spread to targets with burstCooldown==0
-    SOUL_BURNING --> EXPIRED : ticksRemaining == 0 OR hasEffect(SOUL_WARD)
+    IDLE --> SOUL_BURN_EFFECT : Lantern / Soul TNT / Soul-Flint Fire / Enchantments\n[!hasEffect(SOUL_WARD)]
+    IDLE --> SOUL_FIRE_ONLY : Natural Soul Fire / Vent\n[!fireImmune]
+    SOUL_BURN_EFFECT --> SOUL_BURN_AND_FIRE : Soul Fire applied (bypasses fireImmune!)
+    SOUL_BURN_EFFECT --> BURST_CASHOUT : hit by SoulFireball OR SoulStaff Shift+RClick\n[burstCooldown == 0]
+    SOUL_BURN_AND_FIRE --> BURST_CASHOUT : hit by SoulFireball OR SoulStaff Shift+RClick\n[burstCooldown == 0]
+    BURST_CASHOUT --> IDLE : remove SOUL_BURN MobEffect, burstCooldown=30\nAoE splash removes SOUL_BURN on all damaged neighbors
+    SOUL_BURN_EFFECT --> EXPIRED : effect duration == 0 OR Milk OR SOUL_WARD
     EXPIRED --> IDLE
-    SOUL_BURNING --> DEATH_HARVEST : LivingDeathEvent\n[Mob entity]
+    SOUL_BURN_EFFECT --> DEATH_HARVEST : LivingDeathEvent\n[Mob entity]
     DEATH_HARVEST --> [*] : spawn 1..3 SoulEmberEntity
 ```
 
 ### 2.3 Tick Semantics & Invariants
-1. **Cold Flame Rules**:
-   - **Never** sets nearby blocks on fire.
-   - **Never** damages `ItemEntity`s (handled explicitly in `SoulWorldInfusionHandler`).
-   - **Rain does NOT extinguish** Soul Burn.
-   - **Deep water (`isInWater()`)** accelerates decay by `-2` extra ticks/tick (still slower to douse than ordinary fire).
-   - **`soulfire:soul_ward` MobEffect** immediately extinguishes Soul Burn and blocks re-application.
-2. **Damage Cadence**:
-   - Every `20` ticks while `ticksRemaining > 0`:
-     - Uses custom `DamageType` `soulfire:soul_burn` (data-driven JSON, bypasses vanilla `fireImmune()`).
-     - Base damage: `1.5F` (`2.0F` if `reinforced`).
-     - **Nether Cold-Flame Penetration**: If `entity.fireImmune()` is `true` (Blaze, Piglin Brute, Zombified Piglin, Wither Skeleton, Magma Cube, etc.), deals `2.5F` (`3.0F` if `reinforced`)!
-3. **Soul Sand / Soul Soil Terrain Synergy**:
-   - Checked on `entity.getBlockPosBelowThatAffectsMyMovement()` and `entity.blockPosition().below()`:
-   - **On `minecraft:soul_sand`**: applies `MobEffects.MOVEMENT_SLOWDOWN` (amplifier `1`, duration `35t`, ambient) AND blocks `EntityTeleportEvent.EnderEntity` (Endermen / Shulkers cannot teleport away while Soul Burning on Soul Sand!).
-   - **On `minecraft:soul_soil`**: expands Soul Burst AoE radius from `3.5` blocks to `5.0` blocks and emits extra cyan soul particles.
-4. **Anti-Recursion Invariant (`SoulBurst`)**:
-   - A `SoulBurst` can **ONLY** trigger if `target.ticksRemaining > 0 && target.burstCooldown == 0`.
-   - Upon triggering:
-     - `burstDamage = clamp((ticksRemaining / 20.0f) * 1.25f, 2.5f, 12.0f)`
-     - Immediately set `ticksRemaining = 0` and `burstCooldown = 30` **BEFORE** applying AoE damage (prevents re-entrant stack overflow!).
-     - Spreads `SoulBurn(100t)` and `4.0f` `soul_burn` damage to hostile/non-ally `LivingEntity` targets within radius `3.5` (or `5.0` on Soul Soil) whose `burstCooldown == 0`.
-5. **Client Blue Flame Rendering (`EntityRenderDispatcherMixin`)**:
-   - Injects at `TAIL` of `EntityRenderDispatcher.render(...)` (client-only).
-   - If entity has client-synced `SoulBurn` (`ticksRemaining > 0`), renders a twin-layer animated fire billboard using vanilla's `minecraft:block/soul_fire_0` & `minecraft:block/soul_fire_1` sprites (scaled identically to vanilla entity flames), making Soul Burn 100% visually distinct from orange fire on every mob and player!
+1. **Strict Separation & Fire Immunity Rules**:
+   - **Never** sets nearby blocks on fire; **rain does NOT extinguish** blue Soul Fire (`isInWater()` decays at `3t/t`).
+   - **Fire-immune entities (`entity.fireImmune()` or `MobEffects.FIRE_RESISTANCE`)** remain completely immune to Soul Fire ignition and damage UNLESS afflicted with the `soulfire:soul_burn` status effect.
+   - While afflicted with `SOUL_BURN`, fire-immune mobs CAN be ignited by Soul Fire and take continuous `soulfire:soul_burn` DoT every `20t` (`2.0F` normal / `2.5F` reinforced; non-fire-immune mobs take `1.0F` / `1.5F`).
+   - **`soulfire:soul_ward` MobEffect** immediately clears both `SOUL_BURN` and `soulFireTicks` and blocks re-application.
+2. **Soul-Flint Fire (`SoulLitFireSavedData`)**:
+   - `minecraft:soul_fire` placed by `SoulFlintAndSteelItem` on `minecraft:soul_sand` or `minecraft:soul_soil` is recorded in `SoulLitFireSavedData` and inflicts `SOUL_BURN` (100t) + Soul Fire (80t) on entities standing in it.
+3. **Soul-Ignited TNT (`ExplosionEvent.Detonate` + `SoulBurnHelper.igniteSoulTnt`)**:
+   - `Blocks.TNT` ignited by `SoulFireballEntity`, `SoulFireChargeItem`, Soul Arrow (`ProjectileImpactEvent`), `SoulFlintAndSteelItem`, or `SoulLanternEntity` (lower priority than hostile mobs within 32m) becomes a blue-flaming `PrimedTnt` (`soulTnt=true`).
+   - On detonation, clears `affectedBlocks` and `affectedEntities` (zero block destruction or item griefing), snapshots victims in `radius * 2.0` (`8.0` blocks) into `alreadyBurning` vs `unburned`, triggers Soul Burst on `alreadyBurning` first (highest stack descending), and then applies `SOUL_BURN` (160t) to `unburned` so freshly-afflicted entities are never detonated by the same TNT explosion.
+4. **Soul Sand / Soul Soil Terrain Synergy**:
+   - **On `minecraft:soul_sand`**: applies `MobEffects.MOVEMENT_SLOWDOWN` (II, `35t`) AND blocks `EntityTeleportEvent.EnderEntity`.
+   - **On `minecraft:soul_soil`**: expands Soul Burst AoE radius from `3.5` blocks to `5.0` blocks.
+5. **Anti-Recursion Invariant & Stackable Damage (`SoulBurst`)**:
+   - `soulfire:soul_burn` stacks via discrete hits (Lantern `+1/shot`, Soul Arrow `+1`, Soul Aspect `+level`, Soul TNT `+1`, Soul Fireball `+1/+2`, capped at Lv 12; continuous Soul-Flint fire ensures Lv 1 without passive runaway stacking).
+   - Triggers ONLY when `target.hasEffect(SOUL_BURN)` and `burstCooldown == 0`.
+   - Primary damage = `5.0 + 2.0 * p`; AoE shockwave radius = `1.5 + p` (`+1.5` on Soul Soil); AoE damage = `1.0 * p` with radial knockback impulse respecting `KNOCKBACK_RESISTANCE`.
+   - Removes `SOUL_BURN` and sets `burstCooldown = 30` on the **primary target ONLY** BEFORE dealing damage; AoE shockwave damage **neither applies nor clears `SOUL_BURN`** on neighbors, and sums ALL primary + AoE damage into total damage dealt for Soul Staff cooldown reduction.
+6. **Distinct Client Rendering (`SoulBurnClientState` + `EntityRenderDispatcherMixin` + `ScreenEffectRendererMixin`)**:
+   - **`SOUL_BURN` status effect**: non-obstructive orbiting cyan dust (`DustParticleOptions`) + aqua `ParticleTypes.GLOW` sparkles + gentle `ParticleTypes.SOUL` wisps (NO vision-blocking blue fire!).
+   - **Soul Fire ignition (`soulFireTicks > 0 || soulTnt`)**: camera-facing full-bright animated `minecraft:block/soul_fire_0`/`1` flames (`EntityRenderDispatcherMixin`) + first-person bottom-screen cyan fire overlay (`ScreenEffectRendererMixin`).
 
 ---
 
@@ -95,7 +96,7 @@ Therefore, **Overworld `SoulAnchorSavedData`** is the single authoritative store
 - `Map<GlobalPos, AnchorVault> vaults`:
   - `int charges` (`0..4`)
   - `NonNullList<ItemStack> storedItems` (arbitrary list of preserved drops; supports multiple deaths without overwriting!)
-  - `int storedXp` (accumulates `70%` of player's `totalExperience` on death)
+  - `int storedXp` (accumulates `50%` of player's `totalExperience` on death)
   - `@Nullable UUID ownerUuid`
   - `boolean valid` (cleared if the anchor block is destroyed)
 
@@ -106,8 +107,8 @@ stateDiagram-v2
     [*] --> UNCHARGED : Block Placed\n(charges=0, has_soul=false)
     UNCHARGED --> READY : Charge with Soul Blaze Powder /\nCrying Soul Crystal / Soul Ember\n(charges = 1..4)
     READY --> READY : Right-Click to Bind Player\nOR Add More Charge (max 4)\n[NEVER explodes in any dimension!]
-    READY --> STORING_SOUL : Bound Player Dies (!keepInventory)\n[charges >= 1] -> charges -= 1,\nstore drops + 70% XP in SavedData
-    STORING_SOUL --> STORING_SOUL : Bound Player Dies Again\n[charges >= 1] -> append drops + XP, charges -= 1
+    READY --> STORING_SOUL : Bound Player Dies (!keepInventory)\n[1 charge normal / 2 charges lava or void] ->\nstore drops + 50% XP in SavedData
+    STORING_SOUL --> STORING_SOUL : Bound Player Dies Again\n[charges >= cost] -> append drops + XP, charges -= cost
     STORING_SOUL --> READY : Right-Click Reclaim\n[charges >= 1] -> return items & XP
     STORING_SOUL --> UNCHARGED : Right-Click Reclaim\n[charges == 0] -> return items & XP
     READY --> DESTROYED : Block Broken -> invalidate vault
@@ -129,34 +130,19 @@ stateDiagram-v2
 
 ---
 
-## 4. SM-3: Zero-GUI World Interactions (`魂火穿箭` + `丢物淬魂` + `紫泪淬火`)
+## 4. SM-3: Zero-GUI World Interactions (`魂火穿箭` + `紫泪淬火`)
 
 ### 4.1 Arrow-Through-Soul-Fire (`魂火穿箭`)
-- On `EntityTickEvent.Post` for `AbstractArrow` (server-side, only if `!arrow.inGround && !isSoulArrow`):
+- On `EntityTickEvent.Post` for `AbstractArrow` (server-side, only if `!arrow.isNoPhysics() && !isSoulArrow`):
   - Check `level.getBlockState(arrow.blockPosition())` (and slightly ahead along velocity).
   - If block is `minecraft:soul_fire` OR (`soulfire:soul_brazier` with `LIT == true`):
-    - Set `SoulBurnAttachment.soulArrow = true`, sync to tracking clients, clear vanilla orange fire (`arrow.clearFire()`), play subtle `SOUL_ESCAPE` sound.
+    - Set `SoulBurnData.soulArrow = true`, sync to tracking clients, clear vanilla orange fire (`arrow.clearFire()`), play subtle `SOUL_ESCAPE` sound.
 - On `LivingIncomingDamageEvent` when `directEntity instanceof AbstractArrow` with `soulArrow == true`:
-  - Apply `SoulBurn(120t)` to hit entity and trigger Soul Blaze shield break if applicable.
+  - Apply BOTH `SOUL_BURN` status effect (120t) AND blue Soul Fire (120t) to hit entity (penetrating fire immunity!).
+- On `ProjectileImpactEvent` when a Soul Arrow hits `Blocks.TNT`:
+  - Converts the TNT into non-destructive Soul TNT (`SoulBurnHelper.igniteSoulTnt`).
 
-### 4.2 Throw-Into-Soul-Fire Infusion (`丢物淬魂`)
-- **Attachment**: `ModAttachments.ITEM_INFUSION` (`int progressTicks`, `int graceTicks`).
-- **Cold-Flame Item Protection**:
-  - On `EntityInvulnerabilityCheckEvent` / `ItemEntity` hurt guard: if an `ItemEntity` is inside `minecraft:soul_fire` or on a lit `soulfire:soul_brazier` (or has `graceTicks > 0`), damage from `IN_FIRE` / `ON_FIRE` / `LAVA` (only fire types, NOT lava!) is cancelled!
-- **Infusion FSM** (runs on `ItemEntity` server tick):
-  - `IDLE`: check every `2` ticks whether item is in (`minecraft:soul_fire` above `minecraft:soul_soil`) OR directly inside/above lit `soulfire:soul_brazier` AND `SoulInfusionRecipes.findResult(stack)` is present.
-  - `INFUSING (progressTicks 1..39)`: dampens velocity, floats upward gently, spawns spiral `SOUL_FIRE_FLAME` particles. If item moves out of valid soul fire, resets `progressTicks = 0 -> IDLE`.
-  - `COMPLETE (progressTicks == 40)`: replaces stack in-place (1:1 preserving stack count!), sets `graceTicks = 60`, imparts gentle upward pop (`vy = 0.24`), spawns cyan burst + `SOUL_ESCAPE` sound.
-- **Infusion Recipes**:
-  - `minecraft:fire_charge` → `soulfire:soul_fire_charge`
-  - `minecraft:torch` → `minecraft:soul_torch`
-  - `minecraft:lantern` → `minecraft:soul_lantern`
-  - `minecraft:sand` → `minecraft:soul_sand`
-  - `minecraft:blaze_powder` → `soulfire:soul_blaze_powder`
-  - `minecraft:amethyst_shard` → `soulfire:soul_ember_dust`
-  - `minecraft:beef / porkchop / chicken / mutton / rabbit / cod / salmon` → `soulfire:soul_seared_meat`
-
-### 4.3 Crying Obsidian Tear Catalysis (`紫泪淬火`)
+### 4.2 Crying Obsidian Tear Catalysis (`紫泪淬火`)
 - **Primary (Deterministic & Hopper-Automatable)**: `SoulBrazierBlockEntity` server tick:
   - States: `DORMANT (lit=false)` → `LIT_NORMAL` → `CATALYZING (cryProgress 0..240)` → `CRYSTALLIZED`.
   - Every `20` ticks when `lit=true`, scans `y+1`, `y+2`, `y+3` directly above brazier:
@@ -164,8 +150,8 @@ stateDiagram-v2
   - While `CATALYZING`:
     - Increments `cryProgress` by `+1` per tick (`+40` jump whenever a `SoulEmberEntity` is absorbed!).
     - Every `8` ticks spawns `DRIPPING_OBSIDIAN_TEAR` beneath the Crying Obsidian and `SOUL_FIRE_FLAME` rising from the brazier.
-    - At `cryProgress >= 240` (12 seconds): resets `cryProgress = 0`, inserts `1x soulfire:crying_soul_crystal` into the brazier's 1-slot `ItemStackHandler` (if space available; updates `HAS_CRYSTAL=true`), otherwise pops the crystal out gently above the brazier.
-    - Exposes `Capabilities.ItemHandler.BLOCK` (extract-only from bottom/sides) so a **vanilla Hopper underneath automates Crying Soul Crystal farming** cleanly!
+    - At `cryProgress >= 240` (12 seconds): resets `cryProgress = 0`, inserts `1x soulfire:crying_soul_crystal` into the brazier's 1-slot `ItemStackHandler` (if space available; updates `HAS_CRYSTAL=true`), otherwise pops the crystal out gently above the brazier; rolls a **`25%` chance** to deplete the catalyzing `minecraft:crying_obsidian` into ordinary `minecraft:obsidian`.
+    - Exposes `Capabilities.ItemHandler.BLOCK` (extract-only from bottom/sides) so a **vanilla Hopper underneath automates Crying Soul Crystal collection** cleanly!
 - **Secondary (Natural World Discovery)**:
   - Every `40` ticks around a player near Soul Fire, checks a tiny bounded scan for `crying_obsidian` suspended `1..3` blocks directly over natural `minecraft:soul_fire` on `minecraft:soul_soil`; accumulates catalysis progress in a lightweight bounded map (evicted cleanly) and crystallizes a `crying_soul_crystal` right out of the flame!
 
@@ -232,13 +218,13 @@ stateDiagram-v2
 ## 7. SM-6: Utility, Redstone & Enchantment Subsystems
 
 ### 7.1 `SoulBrazierBlock` (`LIT`, `HAS_CRYSTAL`)
-- **Repel Aura** (every `20t` when `LIT`): gently steers `Phantom` and non-brute `Piglin` away within `24m`.
-- **Comfort & Mending Aura** (every `40t` when `LIT`): players within `8m` receive `Soul Comfort` (slight movement grace + repairs `1` durability on damaged Mending equipment when `storedEmberEnergy > 0` or slowly passively).
+- **Repel Aura** (every `20t` when `LIT`): gently steers `Phantom` (`14m`) and non-brute `Piglin` (`12m`) away.
+- **Ember-Fueled Mending Aura** (every `40t` when `LIT`): players within `8m` repair `1` durability on damaged Mending equipment strictly by spending collected `emberEnergy` (`> 0`).
 - **Catalysis**: see SM-3.3.
 
 ### 7.2 `SoulFlameVentBlock` (`FACING`, `POWERED`)
 - Triggered by `neighborChanged` / `onPlace` redstone signal.
-- While `POWERED`: every `5` ticks ray-marches `1..4` blocks in `FACING`, stops on the first collision-solid block, emits cyan jet particles, and every `15` ticks applies `SoulBurn(60t)` + `1.5F` `soul_burn` damage to `LivingEntity`s inside the beam.
+- While `POWERED`: every `5` ticks ray-marches `1..4` blocks in `FACING`, stops on the first collision-solid block, emits cyan jet particles, and applies blue Soul Fire (`60t`) + every `15` ticks deals `1.5F` `soul_burn` damage to `LivingEntity`s inside the beam (blocked for fire-immune mobs unless they have `SOUL_BURN`).
 - **Invariant**: NEVER damages `ItemEntity` or `ExperienceOrb`, NEVER ignites blocks → ideal vanilla-plus mob-farm finisher!
 
 ### 7.3 `SoulSensorLanternBlock` (`MODE`, `LIT`, `HANGING`)
@@ -252,11 +238,12 @@ stateDiagram-v2
 - Switches between purple weeping runes (`activated=false`) and ignited cyan soulfire runes (`activated=true`) via redstone power or empty-hand Shift+Right-Click when unpowered.
 
 ### 7.5 Enchantments & Anvil Upgrade (`soulfire:soul_aspect`, `soulfire:soul_flame`)
-- Defined via 1.21.1 data-driven JSON (`data/soulfire/enchantment/soul_aspect.json`, `soul_flame.json`), mutually exclusive with vanilla `minecraft:fire_aspect` and `minecraft:flame`.
-- **`AnvilUpdateEvent` Upgrade Path**:
-  - Left: Sword/Book with `minecraft:fire_aspect` (`lvl`) + Right: `soulfire:soul_blaze_rod` (or `crying_soul_crystal`) → Output: replaces `fire_aspect` with `soulfire:soul_aspect` at the same level (XP cost `5 * lvl`).
-  - Left: Bow/Book with `minecraft:flame` + Right: `soulfire:soul_blaze_rod` (or `crying_soul_crystal`) → Output: replaces `flame` with `soulfire:soul_flame` (XP cost `6`).
+- Defined via 1.21.1 data-driven JSON (`data/soulfire/enchantment/soul_aspect.json`, `soul_flame.json`), mutually exclusive with vanilla `minecraft:fire_aspect` and `minecraft:flame`; NOT in `#minecraft:in_enchanting_table`, `#minecraft:tradeable`, or `#minecraft:on_random_loot`.
+- **Structure-Only Enchanted Books**: `soulfire:soul_aspect` and `soulfire:soul_flame` Enchanted Books ONLY appear in `crying_soul_tower` chest loot (`AnvilUpdateEvent` explicitly blocks `Items.ENCHANTED_BOOK` conversion).
+- **`AnvilUpdateEvent` Weapon Upgrade Path**:
+  - Left: Sword with `minecraft:fire_aspect` (`lvl`) + Right: `soulfire:soul_blaze_rod` → Output: replaces `fire_aspect` with `soulfire:soul_aspect` at the same level (XP cost `5 * lvl`).
+  - Left: Bow with `minecraft:flame` + Right: `soulfire:soul_blaze_rod` → Output: replaces `flame` with `soulfire:soul_flame` (XP cost `6`).
 
 ### 7.6 Worldgen (`crying_soul_tower`)
-- Spawns in `minecraft:soul_sand_valley` (`data/soulfire/worldgen/structure/crying_soul_tower.json` + `structure_set` + `template_pool` + `data/soulfire/structure/crying_soul_tower.nbt`).
+- Spawns in `minecraft:soul_sand_valley` (`spacing: 28`, `separation: 12`, uncharged `soul_anchor` `charges=0`, `data/soulfire/worldgen/structure/crying_soul_tower.json` + `structure_set` + `template_pool` + `data/soulfire/structure/crying_soul_tower.nbt`).
 - Biome modifier (`data/soulfire/neoforge/biome_modifier/spawn_soul_sand_valley.json`) adds `SoulBlazeEntity` (weight `12`, min `1`, max `2`) and `CinderedSkeletonEntity` (weight `25`, min `1`, max `3`) to `minecraft:soul_sand_valley`.

@@ -1,7 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "soulfire:block/soul_runed_obsidian_activated",
-    "particle": "#all"
+    "all": "soulfire:block/soul_runed_obsidian_activated"
   }
 }

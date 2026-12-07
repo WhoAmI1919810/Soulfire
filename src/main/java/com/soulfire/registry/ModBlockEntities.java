@@ -1,6 +1,7 @@
 package com.soulfire.registry;
 
 import com.soulfire.SoulfireMod;
+import com.soulfire.block.CryingSoulAltarBlockEntity;
 import com.soulfire.block.SoulAnchorBlockEntity;
 import com.soulfire.block.SoulBrazierBlockEntity;
 import com.soulfire.block.SoulFlameVentBlockEntity;
@@ -29,6 +30,10 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SoulSensorLanternBlockEntity>> SOUL_SENSOR_LANTERN =
             BLOCK_ENTITIES.register("soul_sensor_lantern", () ->
                     BlockEntityType.Builder.of(SoulSensorLanternBlockEntity::new, ModBlocks.SOUL_SENSOR_LANTERN.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CryingSoulAltarBlockEntity>> CRYING_SOUL_ALTAR =
+            BLOCK_ENTITIES.register("crying_soul_altar", () ->
+                    BlockEntityType.Builder.of(CryingSoulAltarBlockEntity::new, ModBlocks.CRYING_SOUL_ALTAR.get()).build(null));
 
     private ModBlockEntities() {}
 }

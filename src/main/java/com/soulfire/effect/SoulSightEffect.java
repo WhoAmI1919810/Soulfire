@@ -11,12 +11,12 @@ import net.minecraft.world.phys.AABB;
 import java.util.List;
 
 /**
- * Soul Sight (灵视): reveals nearby undead and hostile mobs through dark Nether haze
- * and highlights Soul Burning targets within 20 blocks.
+ * Soul Sight (灵视): highlights nearby hostile mobs within {@code 12 + 8 * amplifier} blocks
+ * (Lv I: 12m, Lv II: 20m), without granting Night Vision.
  */
 public class SoulSightEffect extends MobEffect {
     public SoulSightEffect() {
-        super(MobEffectCategory.BENEFICIAL, 0x49F0FF);
+        super(MobEffectCategory.BENEFICIAL, 0x76FFE8);
     }
 
     @Override
@@ -27,7 +27,7 @@ public class SoulSightEffect extends MobEffect {
     @Override
     public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         if (entity.level().isClientSide) return true;
-        double range = 18.0 + amplifier * 8.0;
+        double range = 12.0 + amplifier * 8.0;
         AABB box = entity.getBoundingBox().inflate(range);
         List<LivingEntity> nearby = entity.level().getEntitiesOfClass(LivingEntity.class, box,
                 e -> e != entity && e.isAlive() && (e instanceof Enemy));

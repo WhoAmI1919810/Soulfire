@@ -3,7 +3,9 @@ package com.soulfire.item;
 import com.soulfire.block.SoulBrazierBlock;
 import com.soulfire.entity.SoulFireballEntity;
 import com.soulfire.registry.ModBlocks;
+import com.soulfire.soul.SoulBurnHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -33,6 +35,15 @@ public class SoulFireChargeItem extends Item {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
+
+        if (state.is(Blocks.TNT)) {
+            if (level instanceof ServerLevel sl && SoulBurnHelper.igniteSoulTnt(sl, pos, context.getPlayer())) {
+                if (context.getPlayer() == null || !context.getPlayer().getAbilities().instabuild) {
+                    context.getItemInHand().shrink(1);
+                }
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
 
         if (state.is(ModBlocks.SOUL_BRAZIER.get()) && !state.getValue(SoulBrazierBlock.LIT)) {
             if (!level.isClientSide) {

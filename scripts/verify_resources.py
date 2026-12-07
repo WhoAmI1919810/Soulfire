@@ -61,6 +61,26 @@ def check_jsons():
                     tex = face.get("texture", "")
                     if tex.startswith("#") and tex[1:] not in textures:
                         errors.append(f"{jf.name} elem[{idx}].faces.{face_name} unresolved texture {tex}")
+                    # Verify 1:1 UV pixel density (no Mixels!)
+                    uv = face.get("uv")
+                    if uv is not None:
+                        f_c, t_c = elem["from"], elem["to"]
+                        dx, dy, dz = abs(t_c[0] - f_c[0]), abs(t_c[1] - f_c[1]), abs(t_c[2] - f_c[2])
+                        dims = {
+                            "north": (dx, dy), "south": (dx, dy),
+                            "east": (dz, dy), "west": (dz, dy),
+                            "up": (dx, dz), "down": (dx, dz),
+                        }
+                        pw, ph = dims[face_name]
+                        uw, uh = abs(uv[2] - uv[0]), abs(uv[3] - uv[1])
+                        rot = face.get("rotation", 0)
+                        if rot in (90, 270):
+                            uw, uh = uh, uw
+                        ru = (uw / pw) if pw > 1e-6 else 999.0
+                        rv = (uh / ph) if ph > 1e-6 else 999.0
+                        ratio = max(ru, 1.0 / ru if ru > 1e-6 else 999.0, rv, 1.0 / rv if rv > 1e-6 else 999.0)
+                        if ratio > 1.05:
+                            errors.append(f"{jf.name} elem[{idx}].faces.{face_name} UV mixel ratio {ratio:.2f}x")
 
         # Blockstate model ref validation
         if jf.parent == ASSETS / "blockstates":
@@ -88,12 +108,34 @@ def check_textures():
     for p in pngs:
         try:
             w, h, bd, ct = read_png_info(p)
-            if p.parent.name == "entity" and p.name in ("soul_blaze.png", "cindered_skeleton.png"):
+            if p.parent.name == "entity" and p.name in ("soul_blaze.png", "cindered_skeleton.png", "cindered_skeleton_eyes.png"):
                 if (w, h) != (64, 32):
                     errors.append(f"Entity texture {p.name} expected 64x32, got {w}x{h}")
+            elif p.parent.name == "entity" and p.name == "soul_sovereign.png":
+                if (w, h) != (512, 512):
+                    errors.append(f"Boss texture {p.name} expected 512x512, got {w}x{h}")
+            elif p.parent.name == "entity" and p.name == "dark_soul_core.png":
+                if (w, h) != (32, 32):
+                    errors.append(f"Summon texture {p.name} expected 32x32, got {w}x{h}")
+            elif p.parent.name == "entity" and p.name == "sovereign_lantern.png":
+                if (w, h) != (64, 64):
+                    errors.append(f"Summon texture {p.name} expected 64x64, got {w}x{h}")
+            elif p.parent.name == "mob_effect":
+                if (w, h) != (18, 18):
+                    errors.append(f"Mob effect icon {p.name} expected 18x18, got {w}x{h}")
+            elif p.parent.name == "armor" and p.parent.parent.name == "models" and p.parent.parent.parent.name == "trims":
+                if (w, h) != (64, 32):
+                    errors.append(f"Armor trim texture {p.name} expected 64x32, got {w}x{h}")
+            elif p.parent.name == "color_palettes" and p.parent.parent.name == "trims":
+                if (w, h) != (8, 1):
+                    errors.append(f"Trim color palette {p.name} expected 8x1, got {w}x{h}")
             else:
-                if (w, h) != (16, 16):
-                    errors.append(f"Texture {p.relative_to(ASSETS)} expected 16x16, got {w}x{h}")
+                mcmeta = Path(str(p) + ".mcmeta")
+                if w == 16 and h > 16 and h % 16 == 0 and mcmeta.exists():
+                    # Validate .mcmeta JSON
+                    json.loads(mcmeta.read_text(encoding="utf-8"))
+                elif (w, h) != (16, 16):
+                    errors.append(f"Texture {p.relative_to(ASSETS)} expected 16x16 (or 16x16N with .mcmeta), got {w}x{h}")
         except Exception as e:
             errors.append(f"Corrupt PNG {p}: {e}")
     return len(pngs), errors
@@ -157,29 +199,30 @@ class NBTReader:
         return self.read_payload(10)
 
 
-def check_structure():
+def check_structure_file(filename, expected_loot_table, min_chests=1, min_entities=1):
     errors = []
-    nbt_path = DATA / "structure" / "crying_soul_tower.nbt"
+    nbt_path = DATA / "structure" / filename
     raw = gzip.decompress(nbt_path.read_bytes())
     root = NBTReader(raw).read_root()
 
     size = root.get("size", [])
     palette = root.get("palette", [])
     blocks = root.get("blocks", [])
+    entities = root.get("entities", [])
     dv = root.get("DataVersion", 0)
     if dv < 3953:
-        errors.append(f"Structure DataVersion too low: {dv}")
+        errors.append(f"{filename}: Structure DataVersion too low: {dv}")
     if len(size) != 3:
-        errors.append(f"Invalid size: {size}")
+        errors.append(f"{filename}: Invalid size: {size}")
 
     pos_map = {}
     brazier_positions = []
     anchor_count = 0
-    chest_loot_ok = False
+    chest_count = 0
     for b in blocks:
         pos = tuple(b["pos"])
         if pos in pos_map:
-            errors.append(f"Duplicate block position {pos}")
+            errors.append(f"{filename}: Duplicate block position {pos}")
         st = palette[b["state"]]
         name = st["Name"]
         props = st.get("Properties", {})
@@ -188,11 +231,11 @@ def check_structure():
             brazier_positions.append(pos)
         if name == "soulfire:soul_anchor":
             anchor_count += 1
-        if name == "minecraft:chest" and b.get("nbt", {}).get("LootTable") == "soulfire:chests/crying_soul_tower":
-            chest_loot_ok = True
+        if name == "minecraft:chest" and b.get("nbt", {}).get("LootTable") == expected_loot_table:
+            chest_count += 1
 
     if not brazier_positions:
-        errors.append("Structure missing lit soulfire:soul_brazier")
+        errors.append(f"{filename}: Structure missing lit soulfire:soul_brazier")
     else:
         catalysis_ok = False
         for bx, by, bz in brazier_positions:
@@ -204,14 +247,85 @@ def check_structure():
                     catalysis_ok = True
                 break
         if not catalysis_ok:
-            errors.append("Structure missing minecraft:crying_obsidian 1..3 blocks directly above lit soul_brazier")
+            errors.append(f"{filename}: Structure missing minecraft:crying_obsidian 1..3 blocks directly above lit soul_brazier")
 
-    if anchor_count == 0:
-        errors.append("Structure missing soulfire:soul_anchor")
-    if not chest_loot_ok:
-        errors.append("Structure missing loot chest with LootTable=soulfire:chests/crying_soul_tower")
+    if anchor_count > 0:
+        errors.append(f"{filename}: Structure should NOT contain free endgame soulfire:soul_anchor")
+    if chest_count < min_chests:
+        errors.append(f"{filename}: Expected >= {min_chests} loot chests ({expected_loot_table}), found {chest_count}")
+    if len(entities) < min_entities:
+        errors.append(f"{filename}: Expected >= {min_entities} embedded guardians, found {len(entities)}")
 
-    return {"size": size, "palette_count": len(palette), "block_count": len(blocks), "data_version": dv}, errors
+    return {
+        "file": filename,
+        "size": size,
+        "palette_count": len(palette),
+        "block_count": len(blocks),
+        "chests": chest_count,
+        "entities": len(entities),
+        "data_version": dv,
+    }, errors
+
+
+def check_arena_file(filename):
+    errors = []
+    nbt_path = DATA / "structure" / filename
+    raw = gzip.decompress(nbt_path.read_bytes())
+    root = NBTReader(raw).read_root()
+    size = root.get("size", [])
+    palette = root.get("palette", [])
+    blocks = root.get("blocks", [])
+    dv = root.get("DataVersion", 0)
+    if dv < 3953:
+        errors.append(f"{filename}: Structure DataVersion too low: {dv}")
+    altars = 0
+    tnts = 0
+    soul_fires = 0
+    seen = set()
+    for b in blocks:
+        pos = tuple(b["pos"])
+        if pos in seen:
+            errors.append(f"{filename}: Duplicate block position {pos}")
+        seen.add(pos)
+        nm = palette[b["state"]]["Name"]
+        if nm == "soulfire:crying_soul_altar":
+            altars += 1
+        elif nm == "minecraft:tnt":
+            tnts += 1
+        elif nm == "minecraft:soul_fire":
+            soul_fires += 1
+    if altars != 1:
+        errors.append(f"{filename}: Expected exactly 1 soulfire:crying_soul_altar, found {altars}")
+    if tnts < 4:
+        errors.append(f"{filename}: Expected >= 4 tactical minecraft:tnt, found {tnts}")
+    if soul_fires < 16:
+        errors.append(f"{filename}: Expected >= 16 pillar soul_fire braziers, found {soul_fires}")
+    return {
+        "file": filename,
+        "size": size,
+        "palette_count": len(palette),
+        "block_count": len(blocks),
+        "altars": altars,
+        "tnts": tnts,
+        "data_version": dv,
+    }, errors
+
+
+def check_structure():
+    infos = []
+    errors = []
+    for fname, loot, min_c, min_e in [
+        ("crying_soul_tower.nbt", "soulfire:chests/crying_soul_tower", 1, 3),
+        ("crying_soul_tower_grand.nbt", "soulfire:chests/crying_soul_tower_grand", 4, 6),
+        ("crying_soul_tower_spawner.nbt", "soulfire:chests/crying_soul_tower_spawner_map", 1, 6),
+    ]:
+        info, err = check_structure_file(fname, loot, min_c, min_e)
+        infos.append(info)
+        errors.extend(err)
+    ainfo, aerr = check_arena_file("soul_sovereign_arena.nbt")
+    infos.append(ainfo)
+    errors.extend(aerr)
+    return infos, errors
 
 
 def main():

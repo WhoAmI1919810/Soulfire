@@ -1,0 +1,130 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "soulfire:sanctum_chart"
+        }
+      ]
+    },
+    {
+      "rolls": { "type": "minecraft:uniform", "min": 2.0, "max": 4.0 },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 16,
+          "functions": [
+            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2.0, "max": 5.0 } }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "soulfire:soul_ember_dust",
+          "weight": 14,
+          "functions": [
+            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2.0, "max": 4.0 } }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:crying_obsidian",
+          "weight": 12,
+          "functions": [
+            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 } }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "soulfire:soul_blaze_powder",
+          "weight": 10,
+          "functions": [
+            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 } }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "soulfire:soul_fire_charge",
+          "weight": 8,
+          "functions": [
+            { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 1.0, "max": 3.0 } }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "soulfire:crying_soul_crystal",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "soulfire:soul_blaze_rod",
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "rolls": 1.0,
+      "conditions": [
+        {
+          "condition": "minecraft:location_check",
+          "predicate": { "biomes": [ "minecraft:soul_sand_valley" ] }
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.45
+        }
+      ],
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 12, "functions": [ { "function": "minecraft:set_enchantments", "enchantments": { "soulfire:soul_aspect": 1.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 10, "functions": [ { "function": "minecraft:set_enchantments", "enchantments": { "soulfire:soul_aspect": 2.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 12, "functions": [ { "function": "minecraft:set_enchantments", "enchantments": { "soulfire:soul_flame": 1.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 10, "functions": [ { "function": "minecraft:set_enchantments", "enchantments": { "soulfire:soul_flame": 2.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 14, "functions": [ { "function": "minecraft:set_enchantments", "enchantments": { "soulfire:soul_reach": 2.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 12, "functions": [ { "function": "minecraft:set_enchantments", "enchantments": { "soulfire:soul_kindle": 1.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 12, "functions": [ { "function": "minecraft:set_enchantments", "enchantments": { "soulfire:soul_echo": 2.0 } } ] }
+      ]
+    },
+    {
+      "rolls": 1.0,
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:location_check",
+            "predicate": { "biomes": [ "minecraft:soul_sand_valley" ] }
+          }
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.36
+        }
+      ],
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 30, "functions": [ { "function": "minecraft:set_enchantments", "enchantments": { "soulfire:soul_aspect": 1.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 30, "functions": [ { "function": "minecraft:set_enchantments", "enchantments": { "soulfire:soul_flame": 1.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 24, "functions": [ { "function": "minecraft:set_enchantments", "enchantments": { "soulfire:soul_reach": 1.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 8, "functions": [ { "function": "minecraft:set_enchantments", "enchantments": { "soulfire:soul_kindle": 1.0 } } ] },
+        { "type": "minecraft:item", "name": "minecraft:book", "weight": 8, "functions": [ { "function": "minecraft:set_enchantments", "enchantments": { "soulfire:soul_echo": 1.0 } } ] }
+      ]
+    },
+    {
+      "rolls": 1.0,
+      "conditions": [
+        {
+          "condition": "minecraft:location_check",
+          "predicate": { "biomes": [ "minecraft:soul_sand_valley" ] }
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.08
+        }
+      ],
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:book", "functions": [ { "function": "minecraft:set_enchantments", "enchantments": { "soulfire:lantern_nova": 1.0 } } ] }
+      ]
+    }
+  ]
+}

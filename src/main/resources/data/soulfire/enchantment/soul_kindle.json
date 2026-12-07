@@ -1,0 +1,21 @@
+{
+  "anvil_cost": 4,
+  "description": {
+    "translate": "enchantment.soulfire.soul_kindle"
+  },
+  "max_cost": {
+    "base": 55,
+    "per_level_above_first": 18
+  },
+  "max_level": 2,
+  "min_cost": {
+    "base": 15,
+    "per_level_above_first": 18
+  },
+  "slots": [
+    "mainhand",
+    "offhand"
+  ],
+  "supported_items": "#soulfire:enchantable/soul_staff",
+  "weight": 2
+}

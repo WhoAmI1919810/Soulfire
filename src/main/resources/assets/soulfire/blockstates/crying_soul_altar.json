@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "skulls=0,summoning=false": { "model": "soulfire:block/crying_soul_altar_0" },
+    "skulls=1,summoning=false": { "model": "soulfire:block/crying_soul_altar_1" },
+    "skulls=2,summoning=false": { "model": "soulfire:block/crying_soul_altar_2" },
+    "skulls=3,summoning=false": { "model": "soulfire:block/crying_soul_altar_3" },
+    "skulls=0,summoning=true":  { "model": "soulfire:block/crying_soul_altar_summoning" },
+    "skulls=1,summoning=true":  { "model": "soulfire:block/crying_soul_altar_summoning" },
+    "skulls=2,summoning=true":  { "model": "soulfire:block/crying_soul_altar_summoning" },
+    "skulls=3,summoning=true":  { "model": "soulfire:block/crying_soul_altar_summoning" }
+  }
+}

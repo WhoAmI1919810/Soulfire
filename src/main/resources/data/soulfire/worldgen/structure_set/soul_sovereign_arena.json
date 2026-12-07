@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "soulfire:soul_sovereign_arena",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 847291605,
+    "spacing": 75,
+    "separation": 40,
+    "exclusion_zone": {
+      "other_set": "minecraft:nether_complexes",
+      "chunk_count": 10
+    }
+  }
+}

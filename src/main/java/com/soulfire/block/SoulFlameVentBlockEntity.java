@@ -61,8 +61,8 @@ public class SoulFlameVentBlockEntity extends BlockEntity {
         List<LivingEntity> victims = sl.getEntitiesOfClass(LivingEntity.class, jetBox, LivingEntity::isAlive);
         boolean dealDamage = (be.tickCounter % 15 == 0);
         for (LivingEntity victim : victims) {
-            SoulBurnHelper.applySoulBurn(victim, 60, false);
-            if (dealDamage) {
+            SoulBurnHelper.applySoulFire(victim, 60, false);
+            if (dealDamage && (!SoulBurnHelper.isFireImmuneEntity(victim) || SoulBurnHelper.hasSoulBurn(victim))) {
                 victim.hurt(ModDamageTypes.soulBurn(sl), 1.5F);
             }
         }

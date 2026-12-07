@@ -2,17 +2,17 @@ package com.soulfire.registry;
 
 import com.soulfire.SoulfireMod;
 import com.soulfire.item.EyeOfSoulItem;
+import com.soulfire.item.SanctumMapItem;
 import com.soulfire.item.SoulFireChargeItem;
 import com.soulfire.item.SoulFlareRocketItem;
 import com.soulfire.item.SoulFlintAndSteelItem;
 import com.soulfire.item.SoulLanternItem;
 import com.soulfire.item.SoulStaffItem;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.food.FoodProperties;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SmithingTemplateItem;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -34,6 +34,10 @@ public final class ModItems {
             "soul_rod", ModBlocks.SOUL_ROD, new Item.Properties().fireResistant());
     public static final DeferredItem<BlockItem> SOUL_RUNED_OBSIDIAN = ITEMS.registerSimpleBlockItem(
             "soul_runed_obsidian", ModBlocks.SOUL_RUNED_OBSIDIAN, new Item.Properties().fireResistant());
+    public static final DeferredItem<BlockItem> CINDERED_SKULL = ITEMS.registerSimpleBlockItem(
+            "cindered_skull", ModBlocks.CINDERED_SKULL, new Item.Properties().rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<BlockItem> CRYING_SOUL_ALTAR = ITEMS.registerSimpleBlockItem(
+            "crying_soul_altar", ModBlocks.CRYING_SOUL_ALTAR, new Item.Properties().rarity(Rarity.EPIC).fireResistant());
 
     // Core materials
     public static final DeferredItem<Item> SOUL_BLAZE_ROD = ITEMS.register(
@@ -44,6 +48,18 @@ public final class ModItems {
             "crying_soul_crystal", () -> new Item(new Item.Properties().rarity(Rarity.RARE).fireResistant()));
     public static final DeferredItem<Item> SOUL_EMBER_DUST = ITEMS.register(
             "soul_ember_dust", () -> new Item(new Item.Properties().fireResistant()));
+    public static final DeferredItem<Item> SOVEREIGN_EMBER = ITEMS.register(
+            "sovereign_ember", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<SmithingTemplateItem> SOULFIRE_ARMOR_TRIM_SMITHING_TEMPLATE = ITEMS.register(
+            "soulfire_armor_trim_smithing_template",
+            () -> SmithingTemplateItem.createArmorTrimTemplate(
+                    ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "soulfire")
+            ));
+    public static final DeferredItem<SmithingTemplateItem> SOVEREIGN_ARMOR_TRIM_SMITHING_TEMPLATE = ITEMS.register(
+            "sovereign_armor_trim_smithing_template",
+            () -> SmithingTemplateItem.createArmorTrimTemplate(
+                    ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "sovereign")
+            ));
 
     // Consumables & tools
     public static final DeferredItem<SoulFireChargeItem> SOUL_FIRE_CHARGE = ITEMS.register(
@@ -52,6 +68,8 @@ public final class ModItems {
             "soul_flare_rocket", () -> new SoulFlareRocketItem(new Item.Properties().fireResistant()));
     public static final DeferredItem<EyeOfSoulItem> EYE_OF_SOUL = ITEMS.register(
             "eye_of_soul", () -> new EyeOfSoulItem(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
+    public static final DeferredItem<SanctumMapItem> SANCTUM_CHART = ITEMS.register(
+            "sanctum_chart", () -> new SanctumMapItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant()));
     public static final DeferredItem<SoulStaffItem> SOUL_STAFF = ITEMS.register(
             "soul_staff", () -> new SoulStaffItem(new Item.Properties().stacksTo(1).durability(384).rarity(Rarity.RARE).fireResistant()));
     public static final DeferredItem<SoulFlintAndSteelItem> SOUL_FLINT_AND_STEEL = ITEMS.register(
@@ -59,20 +77,13 @@ public final class ModItems {
     public static final DeferredItem<SoulLanternItem> SOUL_LANTERN_ITEM = ITEMS.register(
             "soul_lantern_item", () -> new SoulLanternItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant()));
 
-    public static final DeferredItem<Item> SOUL_SEARED_MEAT = ITEMS.register(
-            "soul_seared_meat", () -> new Item(new Item.Properties()
-                    .fireResistant()
-                    .food(new FoodProperties.Builder()
-                            .nutrition(8)
-                            .saturationModifier(0.9F)
-                            .effect(() -> new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 300, 0), 1.0F)
-                            .build())));
-
     // Spawn eggs
     public static final DeferredItem<DeferredSpawnEggItem> SOUL_BLAZE_SPAWN_EGG = ITEMS.register(
             "soul_blaze_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.SOUL_BLAZE, 0x161224, 0x49F0FF, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> CINDERED_SKELETON_SPAWN_EGG = ITEMS.register(
             "cindered_skeleton_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.CINDERED_SKELETON, 0x524E4C, 0x38D6F0, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> SOUL_SOVEREIGN_SPAWN_EGG = ITEMS.register(
+            "soul_sovereign_spawn_egg", () -> new DeferredSpawnEggItem(ModEntities.SOUL_SOVEREIGN, 0x27213B, 0x49F0FF, new Item.Properties().rarity(Rarity.EPIC)));
 
     private ModItems() {}
 }

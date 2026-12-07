@@ -2,11 +2,15 @@ package com.soulfire.registry;
 
 import com.soulfire.SoulfireMod;
 import com.soulfire.entity.CinderedSkeletonEntity;
+import com.soulfire.entity.DarkSoulCoreEntity;
 import com.soulfire.entity.EyeOfSoulEntity;
 import com.soulfire.entity.SoulBlazeEntity;
 import com.soulfire.entity.SoulEmberEntity;
 import com.soulfire.entity.SoulFireballEntity;
 import com.soulfire.entity.SoulFlareEntity;
+import com.soulfire.entity.SoulLanternEntity;
+import com.soulfire.entity.SoulSovereignEntity;
+import com.soulfire.entity.SovereignLanternEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -62,6 +66,35 @@ public final class ModEntities {
                     .clientTrackingRange(10)
                     .updateInterval(2)
                     .build("eye_of_soul"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SoulLanternEntity>> SOUL_LANTERN =
+            ENTITY_TYPES.register("soul_lantern", () -> EntityType.Builder.<SoulLanternEntity>of(SoulLanternEntity::new, MobCategory.MISC)
+                    .fireImmune()
+                    .sized(0.65F, 0.85F)
+                    .clientTrackingRange(10)
+                    .updateInterval(3)
+                    .build("soul_lantern"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SoulSovereignEntity>> SOUL_SOVEREIGN =
+            ENTITY_TYPES.register("soul_sovereign", () -> EntityType.Builder.<SoulSovereignEntity>of(SoulSovereignEntity::new, MobCategory.MONSTER)
+                    .fireImmune()
+                    .sized(1.3F, 2.9F)
+                    .clientTrackingRange(12)
+                    .build("soul_sovereign"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<DarkSoulCoreEntity>> DARK_SOUL_CORE =
+            ENTITY_TYPES.register("dark_soul_core", () -> EntityType.Builder.<DarkSoulCoreEntity>of(DarkSoulCoreEntity::new, MobCategory.MONSTER)
+                    .fireImmune()
+                    .sized(0.75F, 0.9F)
+                    .clientTrackingRange(10)
+                    .build("dark_soul_core"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SovereignLanternEntity>> SOVEREIGN_LANTERN =
+            ENTITY_TYPES.register("sovereign_lantern", () -> EntityType.Builder.<SovereignLanternEntity>of(SovereignLanternEntity::new, MobCategory.MONSTER)
+                    .fireImmune()
+                    .sized(1.25F, 1.75F)
+                    .clientTrackingRange(12)
+                    .build("sovereign_lantern"));
 
     private ModEntities() {}
 }

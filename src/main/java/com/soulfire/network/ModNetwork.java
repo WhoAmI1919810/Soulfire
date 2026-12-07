@@ -16,6 +16,16 @@ public final class ModNetwork {
                 SyncSoulBurnPayload.STREAM_CODEC,
                 SyncSoulBurnPayload::handleOnClient
         );
+        registrar.playToClient(
+                SoulBurstVfxPayload.TYPE,
+                SoulBurstVfxPayload.STREAM_CODEC,
+                SoulBurstVfxPayload::handleOnClient
+        );
+        registrar.playToServer(
+                StaffFireballPayload.TYPE,
+                StaffFireballPayload.STREAM_CODEC,
+                StaffFireballPayload::handleOnServer
+        );
     }
 
     private ModNetwork() {}

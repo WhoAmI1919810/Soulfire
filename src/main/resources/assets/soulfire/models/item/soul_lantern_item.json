@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "soulfire:item/soul_lantern_item"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "soulfire:deployed": 1.0
+      },
+      "model": "soulfire:item/soul_lantern_item_deployed"
+    }
+  ]
 }

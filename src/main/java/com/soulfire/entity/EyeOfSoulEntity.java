@@ -19,8 +19,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Eye of Soul Entity (引魂之眼): floats smoothly toward a Crying Soul Tower, Ancient City,
- * or the player's last death point, then drops itself (85% survive) or shatters in blue wisps.
+ * Eye of Soul Entity (引魂之眼): floats smoothly toward a Crying Soul Tower, Ruined Portal,
+ * or the player's last death point, then drops itself (80% survive) or shatters in blue wisps.
  */
 public class EyeOfSoulEntity extends Entity implements ItemSupplier {
     private double tx;
@@ -53,7 +53,7 @@ public class EyeOfSoulEntity extends Entity implements ItemSupplier {
             this.tz = pos.getZ() + 0.5;
         }
         this.life = 0;
-        this.surviveAfterDeath = this.random.nextFloat() < 0.85F;
+        this.surviveAfterDeath = this.random.nextFloat() < 0.80F;
     }
 
     @Override

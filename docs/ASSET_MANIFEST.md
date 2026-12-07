@@ -19,20 +19,20 @@ This manifest defines the **exact** resource paths, dimensions, UV contracts, bl
 | `soul_anchor_side.png` | Soul Anchor side pedestal | Carved obsidian pillars with weeping purple runes & dark socket recesses |
 | `soul_anchor_top.png` | Soul Anchor top basin | Recessed obsidian bowl with carved soul circle |
 | `soul_anchor_charge.png` | Soul Anchor glowing cyan charge bars/crystals | Emissive cyan crystal strips (`#49f0ff` / `#c4ffff`) on dark rim |
-| `soul_anchor_soul_core.png` | Floating stored soul orb inside Soul Anchor | Swirling bright cyan + violet energy core |
+| `soul_anchor_soul_core.png` | Floating stored soul orb inside Soul Anchor | `16x128` 8-frame animated (`.mcmeta`) swirling bright cyan + violet energy core |
 | `soul_brazier_side.png` | Soul Brazier basin exterior | Basalt & crying obsidian clawed rim with purple tear inlays |
 | `soul_brazier_top.png` | Soul Brazier interior ash/soul-soil bed | Dark charred soul soil with glowing blue embers |
 | `soul_brazier_bottom.png` | Soul Brazier underside | Carved dark basalt base |
 | `soul_brazier_crystal.png` | Crystallized Crying Soul Crystal cluster in basin | Faceted glowing purple-cyan crystal |
 | `soul_flame_vent_side.png` | Soul Flame Vent sides | Reinforced basalt-iron casing with purple obsidian rivets |
-| `soul_flame_vent_back.png` | Soul Flame Vent back/redstone intake | Basalt casing with redstone/soul conduit socket |
+| `soul_flame_vent_back.png` | Soul Flame Vent back/redstone intake | Basalt casing with pure redstone-red conduit socket |
 | `soul_flame_vent_front.png` | Soul Flame Vent front nozzle (OFF) | Dark iron/obsidian grate nozzle |
-| `soul_flame_vent_front_active.png` | Soul Flame Vent front nozzle (POWERED) | Nozzle glowing fiercely with cyan soul flame inside |
-| `soul_sensor_lantern.png` | Soul Sensor Lantern cage + dormant eye | Iron/obsidian lantern frame with dimmed violet-teal core |
-| `soul_sensor_lantern_lit.png` | Soul Sensor Lantern cage + active glowing cyan eye | Same frame with blazing bright cyan pupil/core |
+| `soul_flame_vent_front_active.png` | Soul Flame Vent front nozzle (POWERED) | `16x96` 6-frame animated (`.mcmeta`) roaring cyan soul flame behind iron grate |
+| `soul_sensor_lantern.png` | Soul Sensor Lantern cage + dormant eye | 1:1 Mojang lantern atlas: iron frame, dormant eye, cutout handle & chain |
+| `soul_sensor_lantern_lit.png` | Soul Sensor Lantern cage + active glowing cyan eye | `16x96` 6-frame animated (`.mcmeta`) blazing pulsing cyan pupil/core |
 | `soul_rod.png` | Soul Rod (`16x16` UV strip like `end_rod.png`) | Slender glowing cyan soul blaze shaft + crying obsidian collar base |
-| `soul_runed_obsidian.png` | Soul Runed Obsidian (OFF / purple tear) | Obsidian carved with glowing weeping purple runes |
-| `soul_runed_obsidian_activated.png` | Soul Runed Obsidian (ON / cyan soulfire) | Same carvings ignited with blazing cyan soulfire runes |
+| `soul_runed_obsidian.png` | Soul Runed Obsidian (OFF / purple tear) | Organic Jappa obsidian carved with glowing weeping purple runes |
+| `soul_runed_obsidian_activated.png` | Soul Runed Obsidian (ON / cyan soulfire) | `16x96` 6-frame animated (`.mcmeta`) breathing cyan soulfire runes |
 
 ---
 
@@ -48,17 +48,34 @@ This manifest defines the **exact** resource paths, dimensions, UV contracts, bl
 | `eye_of_soul.png` | `soulfire:eye_of_soul` | Piercing glowing cyan pupil framed in dark weeping violet sclera |
 | `soul_staff.png` | `soulfire:soul_staff` | Tall diagonal scepter made of Soul Blaze Rod topped with Crying Obsidian & levitating cyan crystal |
 | `soul_flint_and_steel.png` | `soulfire:soul_flint_and_steel` | Curved dark steel striker + glowing cyan soul-crystal flint |
-| `soul_lantern_item.png` | `soulfire:soul_lantern_item` | Ornate handheld soul-catching lantern with bright blue spirit flame inside |
-| `soul_seared_meat.png` | `soulfire:soul_seared_meat` | Rich seared steak rimmed with faint cyan soul-spice crust |
+| `soul_lantern_item.png` | `soulfire:soul_lantern_item` | Ornate handheld iron-cage lantern with handle ring and bright cyan spirit flame inside |
+| `soul_lantern_item_deployed.png` | `soulfire:soul_lantern_item` (`deployed=1`) | Dimmed, desaturated slate-blue lantern icon displayed while its linked entity is deployed |
 
 ---
 
 ## 4. Entity Textures (`src/main/resources/assets/soulfire/textures/entity/`)
 | File | Dimensions | UV Layout Contract |
 |---|---|---|
-| `soul_blaze.png` | `64x32` RGBA PNG | **Exact vanilla Blaze UV layout** (`BlazeModel`: head `8x8x8` at `(0,0)`, rods `2x8x2` at `(0,16)`). Deep charcoal-obsidian head with intense cyan glowing eyes & smoky blue-white floating rods + violet energy bands! |
-| `cindered_skeleton.png` | `64x32` RGBA PNG | **Exact vanilla Skeleton UV layout** (`SkeletonModel`: head `(0,0)`, body `(16,16)`, arms `(40,16)`, legs `(0,16)`). Charred soot-blackened bones with glowing cyan soul cracks inside skull/ribcage! |
+| `soul_blaze.png` | `64x32` RGBA PNG | **Exact vanilla Blaze UV layout** (`BlazeModel`: head `8x8x8` at `(0,0)`, rods `2x8x2` at `(0,16)`). Organic obsidian head with intense cyan glowing eyes & cyan-violet floating rods! |
+| `cindered_skeleton.png` | `64x32` RGBA PNG | **Exact vanilla Skeleton UV layout** (`SkeletonModel`: head `(0,0)`, body `(16,16)`, arms `(40,16)`, legs `(0,16)`). Charred ash-mottled bones with glowing cyan soul cracks inside skull/ribcage! |
+| `cindered_skeleton_eyes.png` | `64x32` RGBA PNG | Emissive `EyesLayer` overlay (`RenderType.eyes`): transparent except blazing cyan eyes, skull fissure & ribcage soul core! |
 | `soul_ember.png` | `16x16` RGBA PNG | Soft glowing cyan-white floating wisp orb with wispy tail (billboard sprite). |
+| `soul_lantern_entity.png` | `16x16` RGBA PNG | 1:1 3D floating lantern atlas (`6x7` iron cage + blazing cyan flame, `6x6` iron cap, `4x2` hood, `4x3` cutout handle ring). |
+
+### Status Effect HUD Icons (`src/main/resources/assets/soulfire/textures/mob_effect/`) — All `18x18` RGBA PNG
+| File | Effect ID | Visual Design |
+|---|---|---|
+| `soul_burn.png` | `soulfire:soul_burn` | Glowing cyan-white soul core surrounded by 8 crisp orbiting blue particles |
+| `soul_sight.png` | `soulfire:soul_sight` | Weeping-violet rimmed mystical eye with bright cyan iris and vertical slit pupil |
+| `soul_ward.png` | `soulfire:soul_ward` | Beveled weeping-violet ward shield inlaid with a glowing cyan soul core |
+
+### Armor Trim Assets (`src/main/resources/assets/soulfire/textures/trims/` & `item/`)
+| File | Dimensions | Visual Design |
+|---|---|---|
+| `item/soulfire_armor_trim_smithing_template.png` | `16x16` RGBA PNG | Charred basalt stone smithing tablet (vanilla Flow silhouette) etched with glowing cyan Soulfire rune & violet flecks |
+| `trims/models/armor/soulfire.png` | `64x32` RGBA PNG | Minimalist Layer 1 armor trim (`86` opaque px, exact vanilla `trim_palette`): 3-point forehead flame crown, hollow teardrop chest flame crest, slim back rune, shoulder chevrons & boot lines |
+| `trims/models/armor/soulfire_leggings.png` | `64x32` RGBA PNG | Minimalist Layer 2 armor trim (`32` opaque px, exact vanilla `trim_palette`): slim 1px waist belt with open diamond buckle (`y=28..30`) & subtle kneecap chevrons |
+| `trims/color_palettes/crying_soul_crystal.png` | `8x1` RGBA PNG | Vivid Soul Fire cyan-blue 8-shade color ramp (`#7EF7FF` -> `#013049`) matching vanilla Soul Fire hue for Crying Soul Crystal trim material |
 
 ---
 
@@ -97,5 +114,5 @@ This manifest defines the **exact** resource paths, dimensions, UV contracts, bl
   - Foundation plinth: `minecraft:soul_sand`, `minecraft:soul_soil`, `minecraft:polished_basalt`, `minecraft:blackstone`, `minecraft:cracked_polished_blackstone_bricks`
   - Structural ribs & broken spire: `minecraft:basalt`, `minecraft:bone_block` (rib-like fossil arches!), `minecraft:blackstone_wall`, `minecraft:crying_obsidian` (embedded high in the spire arches!)
   - Focal centerpiece: A `soulfire:soul_brazier` (`lit=true`, `has_crystal=false`) directly beneath a suspended `minecraft:crying_obsidian` keystone (`2` blocks above!) so players **immediately witness Purple Tear Catalysis in the wild!**
-  - Ruined shrine corner: A `soulfire:soul_anchor` (`charges=1`, `has_soul=false`), `soulfire:soul_rod` pillars, `soulfire:soul_runed_obsidian` accents, `minecraft:soul_lantern`, `minecraft:soul_fire` on `minecraft:soul_soil`, and a loot chest (`minecraft:chest` with `LootTable: "soulfire:chests/crying_soul_tower"`).
+  - Ruined shrine corner: A `soulfire:soul_anchor` (`charges=0`, `has_soul=false`), `soulfire:soul_rod` pillars, `soulfire:soul_runed_obsidian` accents, `minecraft:soul_lantern`, `minecraft:soul_fire` on `minecraft:soul_soil`, and a loot chest (`minecraft:chest` with `LootTable: "soulfire:chests/crying_soul_tower"`).
   - Strict block validity: ONLY valid Minecraft `1.21.1` vanilla block IDs & blockstate properties, plus exact `soulfire:*` block IDs & properties declared in Section 5 above!

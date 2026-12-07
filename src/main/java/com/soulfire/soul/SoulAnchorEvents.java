@@ -12,6 +12,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
@@ -56,6 +58,22 @@ public final class SoulAnchorEvents {
         SoulAnchorSavedData.AnchorVault vault = savedData.getVault(binding);
         if (vault == null || !vault.valid || vault.charges < 1) return;
 
+        // Void / Lava deaths require 2 anchor charges; standard deaths require 1 charge
+        DamageSource source = event.getSource();
+        boolean hazardousDeath = source.is(DamageTypes.LAVA)
+                || source.is(DamageTypes.FELL_OUT_OF_WORLD)
+                || player.isInLava()
+                || player.getY() < player.level().getMinBuildHeight();
+        int chargeCost = hazardousDeath ? 2 : 1;
+
+        if (vault.charges < chargeCost) {
+            player.sendSystemMessage(Component.translatable(
+                    "message.soulfire.anchor_insufficient_charge",
+                    chargeCost, vault.charges
+            ).withStyle(ChatFormatting.LIGHT_PURPLE));
+            return;
+        }
+
         // If target chunk is loaded, verify block is still a SoulAnchorBlock
         ServerLevel targetLevel = server.getLevel(binding.dimension());
         if (targetLevel != null && targetLevel.isLoaded(binding.pos())) {
@@ -67,9 +85,9 @@ public final class SoulAnchorEvents {
             }
         }
 
-        // Commit interception: consume 1 charge and preserve 70% XP
-        vault.charges -= 1;
-        int preservedXp = (int) Math.floor(player.totalExperience * 0.70);
+        // Commit interception: consume chargeCost and preserve 50% XP
+        vault.charges -= chargeCost;
+        int preservedXp = (int) Math.floor(player.totalExperience * 0.50);
         vault.storedXp += Math.max(0, preservedXp);
         savedData.setDirty();
 
@@ -78,7 +96,7 @@ public final class SoulAnchorEvents {
         player.sendSystemMessage(Component.translatable(
                 "message.soulfire.anchor_intercepted",
                 binding.pos().getX(), binding.pos().getY(), binding.pos().getZ(),
-                vault.charges
+                chargeCost, vault.charges
         ).withStyle(ChatFormatting.AQUA));
     }
 

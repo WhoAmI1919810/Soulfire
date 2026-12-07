@@ -1,7 +1,9 @@
 package com.soulfire.entity;
 
+import com.soulfire.network.SoulBurstVfxPayload;
 import com.soulfire.registry.ModDamageTypes;
 import com.soulfire.soul.SoulBurnHelper;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -57,6 +59,8 @@ public class SoulBlazeEntity extends Monster {
             SynchedEntityData.defineId(SoulBlazeEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_DRAIN_TARGET_ID =
             SynchedEntityData.defineId(SoulBlazeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_BOSS_MINION =
+            SynchedEntityData.defineId(SoulBlazeEntity.class, EntityDataSerializers.BOOLEAN);
 
     private int shieldRecoverTicks = 0;
     private int stunTicks = 0;
@@ -80,7 +84,8 @@ public class SoulBlazeEntity extends Monster {
 
     public static boolean checkSoulBlazeSpawnRules(EntityType<SoulBlazeEntity> type, ServerLevelAccessor level,
                                                    MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        return level.getDifficulty() != Difficulty.PEACEFUL;
+        return level.getDifficulty() != Difficulty.PEACEFUL
+                && SoulBurnHelper.isValidTowerGuardSpawn(level, spawnType, pos);
     }
 
     @Override
@@ -89,6 +94,7 @@ public class SoulBlazeEntity extends Monster {
         builder.define(DATA_AI_STATE, STATE_SHIELDED_COMBAT);
         builder.define(DATA_SHIELD_ACTIVE, true);
         builder.define(DATA_DRAIN_TARGET_ID, -1);
+        builder.define(DATA_BOSS_MINION, false);
     }
 
     public int getAiState() { return this.entityData.get(DATA_AI_STATE); }
@@ -99,6 +105,49 @@ public class SoulBlazeEntity extends Monster {
 
     public int getDrainTargetId() { return this.entityData.get(DATA_DRAIN_TARGET_ID); }
     public void setDrainTargetId(int id) { this.entityData.set(DATA_DRAIN_TARGET_ID, id); }
+
+    public boolean isBossMinion() { return this.entityData.get(DATA_BOSS_MINION); }
+    public void setBossMinion(boolean minion) { this.entityData.set(DATA_BOSS_MINION, minion); }
+
+    /** Configures this Soul Blaze as a Soul Sovereign Phase-2 escort minion: 24 HP, zero item/XP drops, high Soul Embers. */
+    public void configureAsBossMinion() {
+        setBossMinion(true);
+        var maxHpAttr = this.getAttribute(Attributes.MAX_HEALTH);
+        if (maxHpAttr != null) {
+            maxHpAttr.setBaseValue(24.0);
+        }
+        this.setHealth(24.0F);
+        for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+            this.setDropChance(slot, 0.0F);
+        }
+        this.xpReward = 0;
+        this.setCanPickUpLoot(false);
+        this.setPersistenceRequired();
+    }
+
+    @Override
+    public boolean shouldDropLoot() {
+        return !isBossMinion() && super.shouldDropLoot();
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return !isBossMinion() && super.shouldDropExperience();
+    }
+
+    @Override
+    public boolean isAlliedTo(Entity entity) {
+        if (isBossMinion()) {
+            if (entity instanceof SoulSovereignEntity
+                    || entity instanceof DarkSoulCoreEntity
+                    || entity instanceof SovereignLanternEntity) {
+                return true;
+            }
+            if (entity instanceof CinderedSkeletonEntity sk && sk.isBossMinion()) return true;
+            if (entity instanceof SoulBlazeEntity bl && bl.isBossMinion()) return true;
+        }
+        return super.isAlliedTo(entity);
+    }
 
     @Override
     protected void registerGoals() {
@@ -137,7 +186,8 @@ public class SoulBlazeEntity extends Monster {
         level().playSound(null, blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1.2F, 1.25F);
         level().playSound(null, blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 1.2F, 1.0F);
         if (level() instanceof ServerLevel sl) {
-            sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getY() + 1.0, getZ(), 28, 0.6, 0.7, 0.6, 0.08);
+            PacketDistributor.sendToPlayersNear(sl, null, getX(), getY() + 1.0, getZ(), 48.0,
+                    new SoulBurstVfxPayload(getX(), getY() + 1.0, getZ(), 2.4F, SoulBurstVfxPayload.STYLE_SHATTER, List.of()));
         }
     }
 
@@ -150,8 +200,14 @@ public class SoulBlazeEntity extends Monster {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide) return super.hurt(source, amount);
+        if (isBossMinion()
+                && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && source.getEntity() != null
+                && this.isAlliedTo(source.getEntity())) {
+            return false;
+        }
 
-        boolean isSoulDmg = source.is(ModDamageTypes.SOUL_BURN)
+        boolean isSoulDmg = ModDamageTypes.isSoulDamage(source)
                 || (source.getDirectEntity() instanceof SoulFireballEntity fb && fb.isDeflected());
 
         if (getAiState() == STATE_SOUL_DRAIN && (isSoulDmg || amount >= 6.0F)) {
@@ -192,7 +248,18 @@ public class SoulBlazeEntity extends Monster {
                         getX() + Math.cos(ang) * 0.9, getY() + 1.0, getZ() + Math.sin(ang) * 0.9,
                         0, 0.01, 0);
             }
+            if (isBossMinion() && this.tickCount % 5 == 0) {
+                this.level().addParticle(ParticleTypes.WITCH,
+                        this.getRandomX(0.5), this.getRandomY(), this.getRandomZ(0.5), 0.0, 0.02, 0.0);
+            }
         } else {
+            if (isBossMinion() && this.tickCount % 40 == 0 && this.level() instanceof ServerLevel sl) {
+                if (sl.getEntitiesOfClass(SoulSovereignEntity.class, getBoundingBox().inflate(64.0), SoulSovereignEntity::isAlive).isEmpty()) {
+                    sl.sendParticles(ParticleTypes.SOUL, getX(), getY() + 1.0, getZ(), 10, 0.35, 0.45, 0.35, 0.03);
+                    discard();
+                    return;
+                }
+            }
             if (stunTicks > 0) stunTicks--;
             if (drainCooldown > 0) drainCooldown--;
             if (!isShieldActive()) {
@@ -247,6 +314,9 @@ public class SoulBlazeEntity extends Monster {
         tag.putBoolean("ShieldActive", isShieldActive());
         tag.putInt("ShieldRecover", shieldRecoverTicks);
         tag.putInt("DrainCd", drainCooldown);
+        if (isBossMinion()) {
+            tag.putBoolean("BossMinion", true);
+        }
     }
 
     @Override
@@ -255,6 +325,10 @@ public class SoulBlazeEntity extends Monster {
         if (tag.contains("ShieldActive")) setShieldActive(tag.getBoolean("ShieldActive"));
         shieldRecoverTicks = tag.getInt("ShieldRecover");
         drainCooldown = tag.getInt("DrainCd");
+        setBossMinion(tag.getBoolean("BossMinion"));
+        if (isBossMinion()) {
+            this.xpReward = 0;
+        }
     }
 
     /**
@@ -373,9 +447,10 @@ public class SoulBlazeEntity extends Monster {
 
         @Nullable
         private LivingEntity findNearbyUndead() {
+            if (blaze.isBossMinion()) return null;
             AABB box = blaze.getBoundingBox().inflate(12.0);
             List<LivingEntity> candidates = blaze.level().getEntitiesOfClass(LivingEntity.class, box,
-                    e -> e != blaze && e.isAlive() && e.getType().is(EntityTypeTags.UNDEAD));
+                    e -> e != blaze && e.isAlive() && !blaze.isAlliedTo(e) && e.getType().is(EntityTypeTags.UNDEAD));
             return candidates.isEmpty() ? null : candidates.get(0);
         }
 

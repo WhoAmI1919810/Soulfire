@@ -1,0 +1,8 @@
+{
+  "asset_id": "soulfire:soulfire",
+  "decal": false,
+  "description": {
+    "translate": "trim_pattern.soulfire.soulfire"
+  },
+  "template_item": "soulfire:soulfire_armor_trim_smithing_template"
+}

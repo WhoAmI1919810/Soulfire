@@ -23,7 +23,8 @@ import java.util.Optional;
 
 /**
  * Handles Anvil enchantment upgrades (Fire Aspect -> Soul Aspect, Flame -> Soul Flame)
- * and Brewing Stand recipes (Soul Sight & Soul Ward potions).
+ * and Brewing Stand recipes (Soul Burn, Soul Sight, and Soul Ward potions with extended & strong variants;
+ * vanilla container mixes automatically enable Splash, Lingering, and Tipped Arrow forms for all 9 entries).
  */
 @EventBusSubscriber(modid = SoulfireMod.MOD_ID)
 public final class SoulUpgradeEvents {
@@ -31,11 +32,21 @@ public final class SoulUpgradeEvents {
     @SubscribeEvent
     public static void onRegisterBrewingRecipes(RegisterBrewingRecipesEvent event) {
         var builder = event.getBuilder();
-        builder.addMix(Potions.AWKWARD, ModItems.SOUL_BLAZE_POWDER.get(), ModPotions.SOUL_SIGHT);
-        builder.addMix(ModPotions.SOUL_SIGHT, Items.REDSTONE, ModPotions.LONG_SOUL_SIGHT);
 
+        // Soul Burn (燃魂药水): Awkward + Soul Blaze Powder
+        builder.addMix(Potions.AWKWARD, ModItems.SOUL_BLAZE_POWDER.get(), ModPotions.SOUL_BURN);
+        builder.addMix(ModPotions.SOUL_BURN, Items.REDSTONE, ModPotions.LONG_SOUL_BURN);
+        builder.addMix(ModPotions.SOUL_BURN, Items.GLOWSTONE_DUST, ModPotions.STRONG_SOUL_BURN);
+
+        // Soul Sight (灵视药水): Awkward + Soul Ember Dust
+        builder.addMix(Potions.AWKWARD, ModItems.SOUL_EMBER_DUST.get(), ModPotions.SOUL_SIGHT);
+        builder.addMix(ModPotions.SOUL_SIGHT, Items.REDSTONE, ModPotions.LONG_SOUL_SIGHT);
+        builder.addMix(ModPotions.SOUL_SIGHT, Items.GLOWSTONE_DUST, ModPotions.STRONG_SOUL_SIGHT);
+
+        // Soul Ward (镇魂药水): Awkward + Crying Soul Crystal
         builder.addMix(Potions.AWKWARD, ModItems.CRYING_SOUL_CRYSTAL.get(), ModPotions.SOUL_WARD);
         builder.addMix(ModPotions.SOUL_WARD, Items.REDSTONE, ModPotions.LONG_SOUL_WARD);
+        builder.addMix(ModPotions.SOUL_WARD, Items.GLOWSTONE_DUST, ModPotions.STRONG_SOUL_WARD);
     }
 
     @SubscribeEvent
@@ -44,8 +55,11 @@ public final class SoulUpgradeEvents {
         ItemStack right = event.getRight();
         if (left.isEmpty() || right.isEmpty()) return;
 
-        boolean isCatalyst = right.is(ModItems.SOUL_BLAZE_ROD.get()) || right.is(ModItems.CRYING_SOUL_CRYSTAL.get());
-        if (!isCatalyst) return;
+        // Soul Enchanted Books are exclusive to mod structure loot (Crying Soul Tower) and cannot be crafted on an Anvil!
+        if (left.is(Items.ENCHANTED_BOOK)) return;
+
+        // Upgrading vanilla Fire Aspect / Flame on weapons strictly requires a Soul Blaze Rod catalyst!
+        if (!right.is(ModItems.SOUL_BLAZE_ROD.get())) return;
 
         HolderLookup.Provider registries = event.getPlayer().level().registryAccess();
         Optional<Holder.Reference<Enchantment>> fireAspectOpt = registries.lookup(Registries.ENCHANTMENT)

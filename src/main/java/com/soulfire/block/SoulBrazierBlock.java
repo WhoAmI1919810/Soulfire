@@ -33,9 +33,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Soul Brazier (泣曜火盆): repels Phantoms & Piglins (24m), mends gear in Soul Aura (8m),
- * supports Throw-Into-Soul-Fire infusion, and catches Crying Obsidian tears into hopper-extractable
- * Crying Soul Crystals!
+ * Soul Brazier (泣曜火盆): repels Phantoms (14m) & Piglins (12m), mends gear in Soul Aura (8m)
+ * strictly by consuming stored ember energy, supports Throw-Into-Soul-Fire infusion, and catches
+ * Crying Obsidian tears into hopper-extractable Crying Soul Crystals (25% depletion chance)!
  */
 public class SoulBrazierBlock extends BaseEntityBlock {
     public static final MapCodec<SoulBrazierBlock> CODEC = simpleCodec(SoulBrazierBlock::new);

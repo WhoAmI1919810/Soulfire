@@ -1,96 +1,94 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "brazier_top": "soulfire:block/soul_brazier_top",
-    "particle": "#brazier_top",
-    "fire0": "minecraft:block/soul_fire_0",
-    "fire1": "minecraft:block/soul_fire_1"
+    "flame": "minecraft:block/soul_fire_0",
+    "particle": "#flame"
   },
   "elements": [
     {
       "from": [
-        1,
-        7,
-        8
-      ],
-      "to": [
-        15,
-        21,
-        8
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#fire0"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#fire0"
-        }
-      },
-      "shade": false,
-      "rotation": {
-        "origin": [
-          8,
-          7,
-          8
-        ],
-        "axis": "y",
-        "angle": -45
-      }
-    },
-    {
-      "from": [
         2,
-        7,
+        8,
         8
       ],
       "to": [
         14,
-        19,
+        24,
         8
       ],
       "faces": {
         "north": {
           "uv": [
+            2,
             0,
-            0,
-            16,
+            14,
             16
           ],
-          "texture": "#fire1"
+          "texture": "#flame"
         },
         "south": {
           "uv": [
+            2,
             0,
-            0,
-            16,
+            14,
             16
           ],
-          "texture": "#fire1"
+          "texture": "#flame"
         }
       },
       "shade": false,
       "rotation": {
         "origin": [
           8,
-          7,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        8,
+        8,
+        2
+      ],
+      "to": [
+        8,
+        24,
+        14
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#flame"
+        },
+        "west": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#flame"
+        }
+      },
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8,
+          8,
           8
         ],
         "axis": "y",
         "angle": 45
       }
     }
-  ],
-  "render_type": "minecraft:cutout"
+  ]
 }

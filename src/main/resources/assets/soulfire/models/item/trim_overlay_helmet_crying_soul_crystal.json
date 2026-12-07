@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:trims/items/helmet_trim_crying_soul_crystal"
+  }
+}

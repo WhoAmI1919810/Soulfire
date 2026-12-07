@@ -58,7 +58,7 @@ public class SoulAnchorBlockEntity extends BlockEntity {
         BlockState state = getBlockState();
         if (state.getValue(SoulAnchorBlock.CHARGES) >= 4) return false;
         absorbedEmbers++;
-        if (absorbedEmbers >= 3) {
+        if (absorbedEmbers >= SoulAnchorBlock.LANTERN_CHARGE_COST) {
             absorbedEmbers = 0;
             SoulAnchorBlock.addCharge(sl, worldPosition, state, 1);
         }

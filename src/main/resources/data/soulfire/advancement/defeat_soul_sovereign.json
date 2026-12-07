@@ -1,0 +1,27 @@
+{
+  "parent": "soulfire:soul_staff",
+  "display": {
+    "icon": {
+      "id": "soulfire:sovereign_ember"
+    },
+    "title": {
+      "translate": "advancement.soulfire.defeat_soul_sovereign.title"
+    },
+    "description": {
+      "translate": "advancement.soulfire.defeat_soul_sovereign.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "killed_sovereign": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "soulfire:soul_sovereign"
+        }
+      }
+    }
+  }
+}

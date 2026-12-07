@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "soulfire:soul_burn"
+    "soulfire:soul_burn",
+    "soulfire:soul_burst"
   ]
 }

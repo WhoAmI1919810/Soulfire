@@ -31,7 +31,10 @@ import java.util.List;
  * Deterministic & Hopper-Automatable FSM for SoulBrazierBlock (SM-3.3 & SM-6.1).
  */
 public class SoulBrazierBlockEntity extends BlockEntity {
-    public static final int CATALYSIS_GOAL = 240; // 12 seconds
+    public static final int CATALYSIS_GOAL = 900; // 45 seconds
+    public static final int MAX_EMBER_ENERGY = 20;
+    public static final double REPEL_RADIUS = 14.0;
+    public static final double PIGLIN_REPEL_RADIUS = 12.0;
 
     private int catalysisProgress = 0;
     private int emberEnergy = 0;
@@ -68,11 +71,19 @@ public class SoulBrazierBlockEntity extends BlockEntity {
         return outputInventory.extractItem(0, 64, false);
     }
 
+    public boolean canAbsorbEmber() {
+        if (!(level instanceof ServerLevel sl)) return false;
+        if (!getBlockState().getValue(SoulBrazierBlock.LIT)) return false;
+        return emberEnergy < MAX_EMBER_ENERGY || SoulWorldInfusionHandler.findCryingObsidianAbove(sl, worldPosition) != null;
+    }
+
     public boolean absorbSoulEmber() {
         if (!(level instanceof ServerLevel sl)) return false;
         if (!getBlockState().getValue(SoulBrazierBlock.LIT)) return false;
-        emberEnergy = Math.min(20, emberEnergy + 4);
-        if (SoulWorldInfusionHandler.findCryingObsidianAbove(sl, worldPosition) != null) {
+        boolean catalyzing = SoulWorldInfusionHandler.findCryingObsidianAbove(sl, worldPosition) != null;
+        if (emberEnergy >= MAX_EMBER_ENERGY && !catalyzing) return false;
+        emberEnergy = Math.min(MAX_EMBER_ENERGY, emberEnergy + 4);
+        if (catalyzing) {
             catalysisProgress = Math.min(CATALYSIS_GOAL, catalysisProgress + 40);
         }
         setChanged();
@@ -87,42 +98,49 @@ public class SoulBrazierBlockEntity extends BlockEntity {
         }
         be.tickCounter++;
 
-        // 1. Repel Phantoms & non-brute Piglins within 24m every 20 ticks
+        // 1. Repel Phantoms (14m) & non-brute Piglins (12m) every 20 ticks
         if (be.tickCounter % 20 == 0) {
-            AABB repelBox = new AABB(pos).inflate(24.0);
+            AABB repelBox = new AABB(pos).inflate(REPEL_RADIUS);
             Vec3 center = Vec3.atCenterOf(pos);
+            double phantomRadiusSqr = REPEL_RADIUS * REPEL_RADIUS;
             List<Phantom> phantoms = sl.getEntitiesOfClass(Phantom.class, repelBox);
             for (Phantom phantom : phantoms) {
-                Vec3 away = phantom.position().subtract(center).normalize().scale(0.35);
-                phantom.setDeltaMovement(away.x, Math.max(0.12, away.y), away.z);
-                phantom.setTarget(null);
+                if (phantom.distanceToSqr(center) <= phantomRadiusSqr) {
+                    Vec3 away = phantom.position().subtract(center).normalize().scale(0.35);
+                    phantom.setDeltaMovement(away.x, Math.max(0.12, away.y), away.z);
+                    phantom.setTarget(null);
+                }
             }
+            double piglinRadiusSqr = PIGLIN_REPEL_RADIUS * PIGLIN_REPEL_RADIUS;
             List<Piglin> piglins = sl.getEntitiesOfClass(Piglin.class, repelBox);
             for (Piglin piglin : piglins) {
                 Vec3 away = piglin.position().subtract(center);
-                if (away.lengthSqr() < 196.0) {
+                if (away.lengthSqr() < piglinRadiusSqr) {
                     Vec3 dir = new Vec3(away.x, 0, away.z).normalize();
                     piglin.getNavigation().moveTo(piglin.getX() + dir.x * 6, piglin.getY(), piglin.getZ() + dir.z * 6, 1.15);
                 }
             }
         }
 
-        // 2. Comfort & Mending Aura within 8m every 40 ticks
-        if (be.tickCounter % 40 == 0) {
+        // 2. Ember-Fueled Mending Aura within 8m every 40 ticks (strictly requires stored emberEnergy!)
+        if (be.tickCounter % 40 == 0 && be.emberEnergy > 0) {
             AABB auraBox = new AABB(pos).inflate(8.0);
             List<Player> players = sl.getEntitiesOfClass(Player.class, auraBox, p -> p.isAlive() && !p.isSpectator());
             var mendingHolder = sl.registryAccess().lookup(net.minecraft.core.registries.Registries.ENCHANTMENT)
                     .flatMap(l -> l.get(Enchantments.MENDING));
             if (mendingHolder.isPresent()) {
                 for (Player player : players) {
-                    if (be.emberEnergy > 0 || be.tickCounter % 120 == 0) {
-                        for (EquipmentSlot slot : EquipmentSlot.values()) {
-                            ItemStack eq = player.getItemBySlot(slot);
-                            if (eq.isDamaged() && eq.getEnchantmentLevel(mendingHolder.get()) > 0) {
-                                eq.setDamageValue(Math.max(0, eq.getDamageValue() - 1));
-                                if (be.emberEnergy > 0) be.emberEnergy--;
-                                break;
-                            }
+                    if (be.emberEnergy <= 0) break;
+                    for (EquipmentSlot slot : EquipmentSlot.values()) {
+                        ItemStack eq = player.getItemBySlot(slot);
+                        if (eq.isDamaged() && eq.getEnchantmentLevel(mendingHolder.get()) > 0) {
+                            eq.setDamageValue(Math.max(0, eq.getDamageValue() - 1));
+                            be.emberEnergy--;
+                            be.setChanged();
+                            sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                                    player.getX(), player.getY() + 1.0, player.getZ(),
+                                    3, 0.25, 0.3, 0.25, 0.02);
+                            break;
                         }
                     }
                 }
@@ -153,6 +171,7 @@ public class SoulBrazierBlockEntity extends BlockEntity {
                 sl.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 1.3F);
                 sl.sendParticles(ParticleTypes.SOUL, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
                         14, 0.25, 0.25, 0.25, 0.05);
+                SoulWorldInfusionHandler.maybeDepleteCryingObsidian(sl, cryingPos);
                 be.setChanged();
             }
         } else if (be.catalysisProgress > 0) {
