@@ -67,6 +67,8 @@ public class SoulStaffItem extends Item {
     public static final float SOUL_ECHO_MAX_CHANCE = 0.09F;
 
     private static final int DEPLOYED_BAR_OFFSET = 100;
+    private static final int INFINITE_BAR_OFFSET = 200;
+    private static final int INFINITE_DEPLOYED_BAR_OFFSET = 300;
 
     public SoulStaffItem(Properties properties) {
         super(properties);
@@ -116,7 +118,7 @@ public class SoulStaffItem extends Item {
         return Math.min(SOUL_ECHO_MAX_CHANCE, lvl * SOUL_ECHO_CHANCE_PER_LEVEL);
     }
 
-    /** Returns the level of {@code soulfire:lantern_nova} on this staff (0..1). */
+    /** Returns the level of {@code soulfire:lantern_nova} on this staff (0..3). */
     public static int getLanternNovaLevel(ItemStack stack) {
         return getEnchantmentLevel(stack, ModEnchantments.LANTERN_NOVA);
     }
@@ -135,9 +137,14 @@ public class SoulStaffItem extends Item {
     public static void syncBarFromOffhand(ItemStack staffStack, Player player) {
         if (!staffStack.is(ModItems.SOUL_STAFF.get())) return;
         ItemStack offhand = player.getOffhandItem();
-        if (offhand.is(ModItems.SOUL_LANTERN_ITEM.get())) {
+        if (SoulLanternItem.isLantern(offhand)) {
             int charges = SoulLanternItem.getCharges(offhand);
-            int encoded = SoulLanternItem.isDeployed(offhand) ? (DEPLOYED_BAR_OFFSET + charges) : charges;
+            boolean deployed = SoulLanternItem.isDeployed(offhand);
+            boolean infinite = SoulLanternItem.isInfinite(offhand);
+            int offset = infinite
+                    ? (deployed ? INFINITE_DEPLOYED_BAR_OFFSET : INFINITE_BAR_OFFSET)
+                    : (deployed ? DEPLOYED_BAR_OFFSET : 0);
+            int encoded = offset + charges;
             Integer cur = staffStack.get(ModDataComponents.STAFF_LANTERN_BAR.get());
             if (cur == null || cur != encoded) {
                 staffStack.set(ModDataComponents.STAFF_LANTERN_BAR.get(), encoded);
@@ -160,7 +167,7 @@ public class SoulStaffItem extends Item {
             return InteractionResult.PASS;
         }
         ItemStack offhand = player.getOffhandItem();
-        if (!offhand.is(ModItems.SOUL_LANTERN_ITEM.get())) {
+        if (!SoulLanternItem.isLantern(offhand)) {
             return InteractionResult.PASS;
         }
 
@@ -177,8 +184,8 @@ public class SoulStaffItem extends Item {
         // Dual-wielding right-hand Staff + active left-hand Lantern aimed at a block -> deploy the offhand Lantern!
         if (!player.getAbilities().instabuild && SoulLanternItem.getCharges(offhand) <= 0) {
             if (!context.getLevel().isClientSide) {
-                player.displayClientMessage(Component.translatable("message.soulfire.staff_lantern_deploy_empty")
-                        .withStyle(ChatFormatting.GRAY), true);
+                context.getLevel().playSound(null, player.getX(), player.getY() + 1.0, player.getZ(),
+                        SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.35F, 1.5F);
             }
             return InteractionResult.FAIL;
         }
@@ -213,7 +220,7 @@ public class SoulStaffItem extends Item {
      */
     public static boolean hasReadyOffhandLantern(Player player) {
         ItemStack offhand = player.getOffhandItem();
-        return offhand.is(ModItems.SOUL_LANTERN_ITEM.get()) && !SoulLanternItem.isDeployed(offhand);
+        return SoulLanternItem.isLantern(offhand) && !SoulLanternItem.isDeployed(offhand);
     }
 
     /**
@@ -291,13 +298,18 @@ public class SoulStaffItem extends Item {
             }
         }
 
-        // Lantern Nova (灯爆 I): when Soul Burst fires while a deployed lantern is active, detonate it once
-        // (TNT-equivalent non-destructive blast) & refill it to full 32/32 once per deployment; damage counts as Soul Burst damage!
-        if (bursts > 0 && getLanternNovaLevel(stack) > 0) {
+        // Lantern Nova (提灯爆发 I–III, enchanted on Soul Lantern; also honors legacy Staff enchantments):
+        // when Soul Burst fires while a deployed lantern is active, detonate it once (TNT-equivalent radius,
+        // non-destructive blast dealing 0.3 * level * TNT damage) & refill it to 32/32 once per deployment;
+        // damage counts toward Soul Burst damage & cooldown reduction!
+        if (bursts > 0) {
             SoulLanternEntity activeLantern = findActiveDeployedLantern(sl, player);
             if (activeLantern != null) {
-                totalDamageDealt += activeLantern.triggerNovaExplosion(sl, player);
-                syncBarFromOffhand(stack, player);
+                int novaLevel = Math.max(activeLantern.getLanternNovaEnchantLevel(), getLanternNovaLevel(stack));
+                if (novaLevel > 0) {
+                    totalDamageDealt += activeLantern.triggerNovaExplosion(sl, player, novaLevel);
+                    syncBarFromOffhand(stack, player);
+                }
             }
         }
 
@@ -334,11 +346,6 @@ public class SoulStaffItem extends Item {
                     int reduction = Math.round(totalDamageDealt * COOLDOWN_REDUCTION_PER_DAMAGE);
                     cooldown = Math.max(MIN_BURST_COOLDOWN, BASE_BURST_COOLDOWN - reduction);
                 }
-                player.displayClientMessage(Component.translatable(
-                        "message.soulfire.staff_burst_feedback",
-                        String.format("%.1f", totalDamageDealt),
-                        String.format("%.1f", cooldown / 20.0F)
-                ).withStyle(ChatFormatting.AQUA), true);
             } else {
                 cooldown = VACUUM_ONLY_COOLDOWN;
             }
@@ -347,9 +354,8 @@ public class SoulStaffItem extends Item {
             }
             return InteractionResultHolder.consume(stack);
         } else {
-            player.displayClientMessage(Component.translatable(
-                            "message.soulfire.staff_no_targets", formatRadius(burstRadius))
-                    .withStyle(ChatFormatting.GRAY), true);
+            sl.playSound(null, player.getX(), player.getY() + 1.0, player.getZ(),
+                    SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.25F, 1.6F);
             return InteractionResultHolder.fail(stack);
         }
     }
@@ -362,7 +368,7 @@ public class SoulStaffItem extends Item {
     @Nullable
     private static SoulLanternEntity findActiveDeployedLantern(ServerLevel sl, Player player) {
         ItemStack offhand = player.getOffhandItem();
-        if (offhand.is(ModItems.SOUL_LANTERN_ITEM.get())) {
+        if (SoulLanternItem.isLantern(offhand)) {
             UUID offId = SoulLanternItem.getDeployedId(offhand);
             if (offId != null && sl.getEntity(offId) instanceof SoulLanternEntity lantern
                     && lantern.isAlive() && !lantern.isFinished()) {
@@ -376,7 +382,7 @@ public class SoulStaffItem extends Item {
         var inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack candidate = inv.getItem(i);
-            if (!candidate.is(ModItems.SOUL_LANTERN_ITEM.get())) continue;
+            if (!SoulLanternItem.isLantern(candidate)) continue;
             UUID id = SoulLanternItem.getDeployedId(candidate);
             if (id == null || !seen.add(id)) continue;
             if (sl.getEntity(id) instanceof SoulLanternEntity lantern
@@ -392,7 +398,7 @@ public class SoulStaffItem extends Item {
 
         if (player.containerMenu != null) {
             ItemStack carried = player.containerMenu.getCarried();
-            if (carried.is(ModItems.SOUL_LANTERN_ITEM.get())) {
+            if (SoulLanternItem.isLantern(carried)) {
                 UUID id = SoulLanternItem.getDeployedId(carried);
                 if (id != null && sl.getEntity(id) instanceof SoulLanternEntity lantern
                         && lantern.isAlive() && !lantern.isFinished()) {
@@ -425,7 +431,7 @@ public class SoulStaffItem extends Item {
     public int getBarWidth(ItemStack stack) {
         Integer synced = stack.get(ModDataComponents.STAFF_LANTERN_BAR.get());
         if (synced != null && synced >= 0) {
-            int charges = synced >= DEPLOYED_BAR_OFFSET ? (synced - DEPLOYED_BAR_OFFSET) : synced;
+            int charges = synced % 100;
             return Math.round((float) charges * 13.0F / (float) SoulLanternItem.MAX_CHARGES);
         }
         return super.getBarWidth(stack);
@@ -435,6 +441,8 @@ public class SoulStaffItem extends Item {
     public int getBarColor(ItemStack stack) {
         Integer synced = stack.get(ModDataComponents.STAFF_LANTERN_BAR.get());
         if (synced != null && synced >= 0) {
+            if (synced >= INFINITE_DEPLOYED_BAR_OFFSET) return 0x8C7AA8;
+            if (synced >= INFINITE_BAR_OFFSET) return 0xD46BFF;
             return synced >= DEPLOYED_BAR_OFFSET ? 0x7B8AA8 : 0x49F0FF;
         }
         return super.getBarColor(stack);
@@ -447,39 +455,30 @@ public class SoulStaffItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        int reachLevel = getSoulReachLevel(stack);
-        double burstRadius = getBurstRadius(stack);
-        String radiusText = formatRadius(burstRadius);
-        String radiusDetail = reachLevel > 0
-                ? radiusText + " (" + formatRadius(BURST_RADIUS) + "+" + formatRadius(reachLevel * BURST_RADIUS_PER_LEVEL) + ")"
-                : radiusText;
-
         Integer synced = stack.get(ModDataComponents.STAFF_LANTERN_BAR.get());
-        boolean hasSynced = synced != null && synced >= 0;
-        boolean deployed = hasSynced && synced >= DEPLOYED_BAR_OFFSET;
-
-        if (hasSynced) {
-            int charges = deployed ? (synced - DEPLOYED_BAR_OFFSET) : synced;
-            tooltip.add(Component.translatable(
-                    deployed ? "tooltip.soulfire.soul_staff.synced_deployed" : "tooltip.soulfire.soul_staff.synced_active",
-                    charges, SoulLanternItem.MAX_CHARGES
-            ).withStyle(deployed ? ChatFormatting.GRAY : ChatFormatting.AQUA));
+        if (synced != null && synced >= 0) {
+            boolean infinite = synced >= INFINITE_BAR_OFFSET;
+            boolean deployed = infinite ? (synced >= INFINITE_DEPLOYED_BAR_OFFSET) : (synced >= DEPLOYED_BAR_OFFSET);
+            int charges = synced % 100;
+            if (infinite) {
+                tooltip.add(Component.translatable(
+                        deployed ? "tooltip.soulfire.soul_staff.synced_infinite_deployed" : "tooltip.soulfire.soul_staff.synced_infinite"
+                ).withStyle(deployed ? ChatFormatting.GRAY : ChatFormatting.LIGHT_PURPLE));
+            } else {
+                tooltip.add(Component.translatable(
+                        deployed ? "tooltip.soulfire.soul_staff.synced_deployed" : "tooltip.soulfire.soul_staff.synced_active",
+                        charges, SoulLanternItem.MAX_CHARGES
+                ).withStyle(deployed ? ChatFormatting.GRAY : ChatFormatting.AQUA));
+            }
         }
 
-        tooltip.add(Component.translatable(
-                deployed ? "tooltip.soulfire.soul_staff.current_trigger_deployed" : "tooltip.soulfire.soul_staff.current_trigger_shift",
-                radiusDetail
-        ).withStyle(ChatFormatting.LIGHT_PURPLE));
-
         if (flag.hasShiftDown() || flag.shouldDisplayAllInformation()) {
-            tooltip.add(Component.translatable("tooltip.soulfire.soul_staff.burst", radiusText)
+            tooltip.add(Component.translatable("tooltip.soulfire.soul_staff.burst")
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
-            tooltip.add(Component.translatable("tooltip.soulfire.soul_staff.mode_single")
-                    .withStyle(ChatFormatting.AQUA));
             tooltip.add(Component.translatable("tooltip.soulfire.soul_staff.mode_dual_active")
                     .withStyle(ChatFormatting.AQUA));
             tooltip.add(Component.translatable("tooltip.soulfire.soul_staff.mode_dual_deployed")
-                    .withStyle(ChatFormatting.AQUA));
+                    .withStyle(ChatFormatting.GRAY));
         } else {
             tooltip.add(Component.translatable("tooltip.soulfire.hold_shift",
                     Component.literal("Shift").withStyle(ChatFormatting.AQUA))

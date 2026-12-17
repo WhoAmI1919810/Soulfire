@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "soulfire:item/creative_soul_lantern"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "soulfire:deployed": 1.0
+      },
+      "model": "soulfire:item/creative_soul_lantern_deployed"
+    }
+  ]
+}

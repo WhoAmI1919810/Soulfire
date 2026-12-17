@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IBI",
+    "BPB",
+    "IBI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_nugget"
+    },
+    "B": {
+      "item": "minecraft:basalt"
+    },
+    "P": {
+      "item": "soulfire:soul_blaze_powder"
+    }
+  },
+  "result": {
+    "id": "soulfire:soulfire_lamp",
+    "count": 4
+  }
+}

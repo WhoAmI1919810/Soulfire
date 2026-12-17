@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -71,7 +72,7 @@ public class SoulFlintAndSteelItem extends Item {
         if (level.isEmptyBlock(firePos) && SoulFireBlock.canSurviveOnBlock(belowState)) {
             if (level instanceof ServerLevel sl) {
                 sl.setBlock(firePos, Blocks.SOUL_FIRE.defaultBlockState(), 11);
-                if (belowState.is(Blocks.SOUL_SAND) || belowState.is(Blocks.SOUL_SOIL)) {
+                if (belowState.is(BlockTags.SOUL_FIRE_BASE_BLOCKS)) {
                     SoulLitFireSavedData.get(sl).markSoulLit(firePos);
                     sl.sendParticles(ParticleTypes.SOUL,
                             firePos.getX() + 0.5, firePos.getY() + 0.35, firePos.getZ() + 0.5,

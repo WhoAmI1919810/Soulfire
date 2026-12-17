@@ -114,10 +114,10 @@ def check_textures():
             elif p.parent.name == "entity" and p.name == "soul_sovereign.png":
                 if (w, h) != (512, 512):
                     errors.append(f"Boss texture {p.name} expected 512x512, got {w}x{h}")
-            elif p.parent.name == "entity" and p.name == "dark_soul_core.png":
+            elif p.parent.name == "entity" and p.name in ("dark_soul_core.png", "dark_soul_core_glow.png"):
                 if (w, h) != (32, 32):
                     errors.append(f"Summon texture {p.name} expected 32x32, got {w}x{h}")
-            elif p.parent.name == "entity" and p.name == "sovereign_lantern.png":
+            elif p.parent.name == "entity" and p.name in ("sovereign_lantern.png", "sovereign_lantern_glow.png"):
                 if (w, h) != (64, 64):
                     errors.append(f"Summon texture {p.name} expected 64x64, got {w}x{h}")
             elif p.parent.name == "mob_effect":

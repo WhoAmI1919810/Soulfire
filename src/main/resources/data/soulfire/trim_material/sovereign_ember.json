@@ -1,7 +1,7 @@
 {
   "asset_name": "sovereign_ember",
   "description": {
-    "color": "#B84BFF",
+    "color": "#F0C55B",
     "translate": "trim_material.soulfire.sovereign_ember"
   },
   "ingredient": "soulfire:sovereign_ember",

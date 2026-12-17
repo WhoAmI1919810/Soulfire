@@ -361,6 +361,12 @@ public class CinderedSkeletonEntity extends Skeleton {
     private boolean isSoulPurifyingSource(DamageSource source) {
         if (ModDamageTypes.isSoulDamage(source)) return true;
         if (source.getDirectEntity() instanceof SoulFireballEntity) return true;
+        if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.ThrownTrident trident) {
+            if (com.soulfire.registry.ModEnchantments.getLevel(level(), trident.getWeaponItem(),
+                    com.soulfire.registry.ModEnchantments.SOUL_ASPECT) > 0) {
+                return true;
+            }
+        }
         if (source.getDirectEntity() instanceof AbstractArrow arrow && SoulBurnHelper.isSoulArrow(arrow)) return true;
         if (source.getDirectEntity() instanceof Arrow tipped) {
             PotionContents contents = tipped.getPickupItemStackOrigin()

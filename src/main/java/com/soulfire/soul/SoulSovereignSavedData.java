@@ -32,19 +32,30 @@ public class SoulSovereignSavedData extends SavedData {
         );
     }
 
+    /** Returns {@code true} if defeating the Boss right now would count as a first-time defeat. */
+    public boolean isFirstDefeat(@Nullable UUID killerUuid) {
+        if (killerUuid != null) {
+            return !defeatedPlayers.contains(killerUuid);
+        }
+        return totalDefeats == 0;
+    }
+
+    /** Records a completed Soul Sovereign defeat after rewards have been safely delivered. */
+    public void recordDefeat(@Nullable UUID killerUuid) {
+        if (killerUuid != null) {
+            defeatedPlayers.add(killerUuid);
+        }
+        totalDefeats++;
+        setDirty();
+    }
+
     /**
      * Records a Soul Sovereign defeat and returns {@code true} if this counts as a first-time defeat
      * (either the killer player has never defeated the Boss before, or for non-player kills, the first world kill).
      */
     public boolean recordDefeatAndCheckFirst(@Nullable UUID killerUuid) {
-        boolean isFirst;
-        if (killerUuid != null) {
-            isFirst = defeatedPlayers.add(killerUuid);
-        } else {
-            isFirst = (totalDefeats == 0);
-        }
-        totalDefeats++;
-        setDirty();
+        boolean isFirst = isFirstDefeat(killerUuid);
+        recordDefeat(killerUuid);
         return isFirst;
     }
 

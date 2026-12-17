@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "soulfire:block/chiseled_soul_bricks_top",
+    "side": "soulfire:block/chiseled_soul_bricks"
+  }
+}

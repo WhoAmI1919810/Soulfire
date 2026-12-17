@@ -41,6 +41,7 @@ import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -63,6 +64,7 @@ import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -230,17 +232,26 @@ public final class SoulBurnEvents {
     @SubscribeEvent
     public static void onEntityJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide) return;
-        // Mark arrows fired from a bow enchanted with soulfire:soul_flame (levels 1..2)!
-        if (event.getEntity() instanceof AbstractArrow arrow) {
+        // Mark arrows fired from a Bow or Crossbow (including Multishot & Piercing) enchanted with soulfire:soul_flame (levels 1..2)!
+        if (event.getEntity() instanceof AbstractArrow arrow && !(arrow instanceof ThrownTrident)) {
             ItemStack weapon = arrow.getWeaponItem();
-            if ((weapon == null || weapon.isEmpty()) && arrow.getOwner() instanceof LivingEntity shooter) {
-                weapon = shooter.getUseItem().isEmpty() ? shooter.getMainHandItem() : shooter.getUseItem();
-            }
-            if (weapon != null && !weapon.isEmpty()) {
-                int flameLevel = ModEnchantments.getLevel(event.getLevel(), weapon, ModEnchantments.SOUL_FLAME);
-                if (flameLevel > 0) {
-                    SoulBurnHelper.markSoulArrow(arrow, flameLevel);
+            int flameLevel = (weapon != null && !weapon.isEmpty())
+                    ? ModEnchantments.getLevel(event.getLevel(), weapon, ModEnchantments.SOUL_FLAME)
+                    : 0;
+            if (flameLevel <= 0 && arrow.getOwner() instanceof LivingEntity shooter) {
+                ItemStack fallback = shooter.getUseItem();
+                if (!fallback.isEmpty()) {
+                    flameLevel = ModEnchantments.getLevel(event.getLevel(), fallback, ModEnchantments.SOUL_FLAME);
                 }
+                if (flameLevel <= 0) {
+                    flameLevel = Math.max(
+                            ModEnchantments.getLevel(event.getLevel(), shooter.getMainHandItem(), ModEnchantments.SOUL_FLAME),
+                            ModEnchantments.getLevel(event.getLevel(), shooter.getOffhandItem(), ModEnchantments.SOUL_FLAME)
+                    );
+                }
+            }
+            if (flameLevel > 0) {
+                SoulBurnHelper.markSoulArrow(arrow, flameLevel);
             }
         }
     }
@@ -288,6 +299,7 @@ public final class SoulBurnEvents {
 
         AABB box = new AABB(center, center).inflate(radius);
         List<LivingEntity> victims = sl.getEntitiesOfClass(LivingEntity.class, box, candidate -> {
+            if (candidate instanceof SoulLanternEntity) return false;
             if (!candidate.isAlive() || candidate.isSpectator()) return false;
             if (igniter != null && (candidate == igniter || candidate.isAlliedTo(igniter))) return false;
             if (candidate instanceof TamableAnimal pet && igniter != null && igniter.getUUID().equals(pet.getOwnerUUID())) {
@@ -460,7 +472,9 @@ public final class SoulBurnEvents {
         }
 
         if (!(player.level() instanceof ServerLevel sl)) return;
-        if (!(event.getTarget() instanceof LivingEntity livingTarget) || !livingTarget.isAttackable()) return;
+        if (!(event.getTarget() instanceof LivingEntity livingTarget)
+                || livingTarget instanceof SoulLanternEntity
+                || !livingTarget.isAttackable()) return;
 
         int level = ModEnchantments.getLevel(sl, mainHand, ModEnchantments.SOUL_ASPECT);
         if (level <= 0) return;
@@ -478,10 +492,31 @@ public final class SoulBurnEvents {
         }
     }
 
+    /**
+     * Soul Lure (诱魂 I): when a hostile mob tries to acquire or switch targets while within range of an
+     * active Soul Lure lantern, redirect its targeting to prioritize the nearest lure lantern.
+     */
+    @SubscribeEvent
+    public static void onLivingChangeTarget(LivingChangeTargetEvent event) {
+        if (!(event.getEntity() instanceof Mob mob)) return;
+        if (!(mob.level() instanceof ServerLevel sl)) return;
+        if (!SoulLanternEntity.isLureEligible(mob)) return;
+
+        LivingEntity proposed = event.getNewAboutToBeSetTarget();
+        if (proposed instanceof SoulLanternEntity lantern && lantern.hasSoulLure() && lantern.isAlive() && !lantern.isFinished()) {
+            return;
+        }
+
+        SoulLanternEntity nearestLure = SoulLanternEntity.findNearestLureLantern(sl, mob);
+        if (nearestLure != null && proposed != nearestLure) {
+            event.setNewAboutToBeSetTarget(nearestLure);
+        }
+    }
+
     @SubscribeEvent
     public static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
-        if (target.level().isClientSide) return;
+        if (target.level().isClientSide || target instanceof SoulLanternEntity) return;
 
         DamageSource source = event.getSource();
         Entity direct = source.getDirectEntity();
@@ -514,10 +549,27 @@ public final class SoulBurnEvents {
 
         boolean outsideIFrames = target.invulnerableTime <= 10;
 
-        // 1. Soul Arrow hit:
-        //    - Enchanted Soul Flame (level a = 1..2): ranged damage -3a, Soul Burn (6 + 2a)s (+a stacks), Soul Fire 5s (100t, same as vanilla Flame)
-        //    - Arrow shot through world Soul Fire / Cindered Skeleton (level 0): no penalty, Soul Burn 6s (+1 stack), Soul Fire 5s (100t)
-        if (direct instanceof AbstractArrow arrow && SoulBurnHelper.isSoulArrow(arrow)) {
+        // 1. Thrown Trident with Soul Aspect (level a = 1..2):
+        //    - Thrown damage -2.5a (same penalty as melee Soul Aspect)
+        //    - Same Soul Aspect rule: unburned -> (8 + a)s; existing Soul Burn -> stack +a without refreshing duration
+        //      (refreshes to 2s floor if remaining < 2s), plus 4a seconds of Soul Fire
+        if (direct instanceof ThrownTrident trident) {
+            ItemStack tridentStack = trident.getWeaponItem();
+            int aspectLevel = (tridentStack != null && !tridentStack.isEmpty())
+                    ? ModEnchantments.getLevel(target.level(), tridentStack, ModEnchantments.SOUL_ASPECT)
+                    : 0;
+            if (aspectLevel > 0) {
+                event.setAmount(Math.max(0.0F, event.getAmount() - 2.5F * aspectLevel));
+                if (outsideIFrames) {
+                    int burnTicks = (8 + aspectLevel) * 20;
+                    int fireTicks = 80 * aspectLevel;
+                    SoulBurnHelper.applySoulAspectBurnAndFire(target, burnTicks, fireTicks, aspectLevel, aspectLevel >= 2);
+                }
+            }
+        } else if (direct instanceof AbstractArrow arrow && SoulBurnHelper.isSoulArrow(arrow)) {
+            // 2. Soul Arrow hit (Bow, Crossbow incl. Multishot & Piercing, or world Soul Fire / Cindered Skeleton):
+            //    - Enchanted Soul Flame (level a = 1..2): ranged damage -3a, Soul Burn (6 + 2a)s (+a stacks), Soul Fire 5s (100t)
+            //    - Arrow shot through world Soul Fire / Cindered Skeleton (level 0): no penalty, Soul Burn 6s (+1 stack), Soul Fire 5s (100t)
             int flameLevel = SoulBurnHelper.getSoulFlameLevel(arrow);
             if (flameLevel > 0) {
                 event.setAmount(Math.max(0.0F, event.getAmount() - 3.0F * flameLevel));
@@ -530,16 +582,19 @@ public final class SoulBurnEvents {
             }
         }
 
-        // 2. Melee Soul Aspect enchantment (level a = 1..2):
+        // 3. Melee Soul Aspect enchantment (Sword / Mace / Trident, level a = 1..2):
         //    - Melee damage reduction (-2.5a) is applied directly to the weapon's ATTACK_DAMAGE attribute in onItemAttributeModifiers!
-        //    - Applies Soul Burn (8 + a)s (+a stacks) and Soul Fire 4a seconds (80a ticks, matching vanilla Fire Aspect)
+        //    - Unburned target -> Soul Burn (8 + a)s (+a stacks); already Soul Burning -> stack +a without refreshing duration
+        //      (refreshes to 2s floor if remaining < 2s), plus Soul Fire 4a seconds (80a ticks, matching vanilla Fire Aspect)
         if (direct instanceof LivingEntity melee && direct == attacker && isMeleeAttack(source)) {
-            ItemStack mainHand = melee.getMainHandItem();
-            int level = ModEnchantments.getLevel(target.level(), mainHand, ModEnchantments.SOUL_ASPECT);
+            int level = ModEnchantments.getLevel(target.level(), melee.getMainHandItem(), ModEnchantments.SOUL_ASPECT);
+            if (level <= 0 && melee.isAutoSpinAttack()) {
+                level = ModEnchantments.getLevel(target.level(), melee.getOffhandItem(), ModEnchantments.SOUL_ASPECT);
+            }
             if (level > 0 && outsideIFrames) {
                 int burnTicks = (8 + level) * 20;
                 int fireTicks = 80 * level; // Vanilla Fire Aspect: 4s * level
-                SoulBurnHelper.applySoulBurnAndFire(target, burnTicks, fireTicks, level, level >= 2);
+                SoulBurnHelper.applySoulAspectBurnAndFire(target, burnTicks, fireTicks, level, level >= 2);
             }
         }
     }

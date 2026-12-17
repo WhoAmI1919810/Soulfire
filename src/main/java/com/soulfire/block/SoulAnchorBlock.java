@@ -108,7 +108,7 @@ public class SoulAnchorBlock extends BaseEntityBlock {
         }
 
         // 2. Charge from Soul Lantern Item (8 stored embers -> +1 charge; ignore deployed/disabled lantern)
-        if (stack.is(ModItems.SOUL_LANTERN_ITEM.get())
+        if (SoulLanternItem.isLantern(stack)
                 && !SoulLanternItem.isDeployed(stack)
                 && currentCharges < 4
                 && SoulLanternItem.getCharges(stack) >= LANTERN_CHARGE_COST) {

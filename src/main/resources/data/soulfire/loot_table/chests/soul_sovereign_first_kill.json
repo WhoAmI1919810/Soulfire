@@ -88,7 +88,18 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:book",
-          "weight": 45,
+          "weight": 30,
+          "functions": [
+            {
+              "function": "minecraft:set_enchantments",
+              "enchantments": { "soulfire:lantern_nova": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 15,
           "functions": [
             {
               "function": "minecraft:set_enchantments",
@@ -115,6 +126,17 @@
             {
               "function": "minecraft:set_enchantments",
               "enchantments": { "soulfire:soul_kindle": 2.0 }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 15,
+          "functions": [
+            {
+              "function": "minecraft:set_enchantments",
+              "enchantments": { "soulfire:soul_lure": 1.0 }
             }
           ]
         },

@@ -161,8 +161,8 @@ public class DarkSoulCoreEntity extends Monster {
             return;
         }
 
-        Player target = sl.getNearestPlayer(this, 22.0);
-        if (target != null && target.isAlive() && !target.isCreative() && !target.isSpectator() && hasLineOfSight(target)) {
+        Player target = sl.getNearestPlayer(getX(), getY(), getZ(), 22.0, true);
+        if (target != null && target.isAlive() && hasLineOfSight(target)) {
             Vec3 origin = position().add(0, 0.45, 0);
             Vec3 dir = target.getEyePosition().subtract(0, 0.35, 0).subtract(origin);
             SoulFireballEntity orb = new SoulFireballEntity(sl, this, dir);

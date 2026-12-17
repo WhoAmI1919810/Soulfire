@@ -22,12 +22,31 @@ import net.minecraft.util.Mth;
 public class SovereignLanternRenderer extends EntityRenderer<SovereignLanternEntity> {
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "textures/entity/sovereign_lantern.png");
+    private static final ResourceLocation GLOW_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "textures/entity/sovereign_lantern_glow.png");
     private static final ResourceLocation BEAM_TEX =
             ResourceLocation.withDefaultNamespace("textures/entity/beacon_beam.png");
 
     public SovereignLanternRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.65F;
+    }
+
+    /** Crying-obsidian boss cage: rune-channelled 3x3 posts, three-step crown and a forged carry ring. */
+    private static void cage(LanternMesh cage) {
+        cage.box(-10, 0, -10, 20, 2, 20, 0, 0, 0, 2);
+        cage.box(-10, 18, -10, 20, 2, 20, 0, 0, 0, 2);
+        for (int x = -10; x <= 7; x += 17) {
+            for (int z = -10; z <= 7; z += 17) {
+                cage.box(x, 2, z, 3, 16, 3, 20, 0, 20, 16);
+            }
+        }
+        cage.box(-8, 20, -8, 16, 2, 16, 24, 0, 24, 2);
+        cage.box(-6, 22, -6, 12, 3, 12, 0, 23, 0, 26);
+        cage.box(-4, 25, -4, 8, 1, 8, 12, 23, 12, 24);
+        cage.box(-5, 26, -1, 2, 3, 2, 0, 40, 2, 40);
+        cage.box(3, 26, -1, 2, 3, 2, 0, 40, 2, 40);
+        cage.box(-5, 29, -1, 10, 2, 2, 0, 44, 0, 46);
     }
 
     @Override
@@ -46,34 +65,21 @@ public class SovereignLanternRenderer extends EntityRenderer<SovereignLanternEnt
         poseStack.pushPose();
         poseStack.translate(0.0, 0.08 + bob, 0.0);
 
-        // 1. Giant 20x28x20 px Crying-Obsidian + Purple-Magenta Boss Lantern Cage
+        // 1. Giant 20x31x20 px crying-obsidian boss cage with a glowing rune pass, then the emissive core
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(time * (1.2F + prog * 4.5F)));
+        poseStack.scale(1 / 16F, 1 / 16F, 1 / 16F);
+        cage(new LanternMesh(poseStack.last(), buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), 64, packedLight));
+        cage(new LanternMesh(poseStack.last(), buffer.getBuffer(RenderType.eyes(GLOW_TEXTURE)), 64, LightTexture.FULL_BRIGHT));
+        poseStack.translate(0, 10, 0);
         poseStack.scale(pulse, pulse, pulse);
-
-        VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        PoseStack.Pose pose = poseStack.last();
-
-        float hw = 10.0F / 16.0F;
-        float hBody = 20.0F / 16.0F;
-        drawBox(pose, vc, -hw, 0.0F, -hw, hw, hBody, hw,
-                0.0F, 0.0F, 20.0F / 64.0F, 20.0F / 64.0F,
-                0.0F, 20.0F / 64.0F, 20.0F / 64.0F, 40.0F / 64.0F);
-
-        // Ornate upper crown hood (14x5x14 px)
-        float hwHood = 7.0F / 16.0F;
-        float hHood = 5.0F / 16.0F;
-        drawBox(pose, vc, -hwHood, hBody, -hwHood, hwHood, hBody + hHood, hwHood,
-                20.0F / 64.0F, 0.0F, 34.0F / 64.0F, 5.0F / 64.0F,
-                20.0F / 64.0F, 5.0F / 64.0F, 34.0F / 64.0F, 19.0F / 64.0F);
-
-        // Top iron-obsidian bail ring (10x4x2 px)
-        float hwBail = 5.0F / 16.0F;
-        float hBail = 3.0F / 16.0F;
-        drawBox(pose, vc, -hwBail, hBody + hHood, -0.07F, hwBail, hBody + hHood + hBail, 0.07F,
-                34.0F / 64.0F, 0.0F, 44.0F / 64.0F, 3.0F / 64.0F,
-                34.0F / 64.0F, 3.0F / 64.0F, 44.0F / 64.0F, 5.0F / 64.0F);
-
+        LanternMesh core = new LanternMesh(poseStack.last(), buffer.getBuffer(RenderType.entityTranslucentEmissive(TEXTURE)),
+                64, LightTexture.FULL_BRIGHT);
+        core.box(-6, -6, -6, 12, 12, 12, 20, 20, 20, 20);
+        core.flame(-8, 0, 0, 0);
+        core.flame(0, 0, 8, 0);
+        core.flame(0, -8, 0, 0);
+        core.flame(0, 0, 0, 8);
         poseStack.popPose();
 
         // 2. Dual Expanding Magenta-Violet Charge Warning Rings (matching 03A!)
@@ -122,28 +128,5 @@ public class SovereignLanternRenderer extends EntityRenderer<SovereignLanternEnt
             vc.addVertex(pose, c0 * outerR, y, s0 * outerR).setColor(or, og, ob, alpha)
                     .setUv(0, vOff + 0.5F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0, 1, 0);
         }
-    }
-
-    private static void drawBox(PoseStack.Pose pose, VertexConsumer vc,
-                                float x0, float y0, float z0, float x1, float y1, float z1,
-                                float su0, float sv0, float su1, float sv1,
-                                float cu0, float cv0, float cu1, float cv1) {
-        quad(pose, vc, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, su0, sv1, su1, sv0, 0, 0, -1);
-        quad(pose, vc, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, su0, sv1, su1, sv0, 0, 0, 1);
-        quad(pose, vc, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, su0, sv1, su1, sv0, -1, 0, 0);
-        quad(pose, vc, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, su0, sv1, su1, sv0, 1, 0, 0);
-        quad(pose, vc, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, cu0, cv1, cu1, cv0, 0, 1, 0);
-        quad(pose, vc, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, cu0, cv1, cu1, cv0, 0, -1, 0);
-    }
-
-    private static void quad(PoseStack.Pose pose, VertexConsumer vc,
-                             float x0, float y0, float z0, float x1, float y1, float z1,
-                             float x2, float y2, float z2, float x3, float y3, float z3,
-                             float u0, float vBot, float u1, float vTop,
-                             float nx, float ny, float nz) {
-        vc.addVertex(pose, x0, y0, z0).setColor(255, 255, 255, 255).setUv(u0, vBot).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
-        vc.addVertex(pose, x1, y1, z1).setColor(255, 255, 255, 255).setUv(u1, vBot).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
-        vc.addVertex(pose, x2, y2, z2).setColor(255, 255, 255, 255).setUv(u1, vTop).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
-        vc.addVertex(pose, x3, y3, z3).setColor(255, 255, 255, 255).setUv(u0, vTop).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, nx, ny, nz);
     }
 }

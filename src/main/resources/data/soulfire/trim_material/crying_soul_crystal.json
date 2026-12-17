@@ -1,7 +1,7 @@
 {
   "asset_name": "crying_soul_crystal",
   "description": {
-    "color": "#3BE2FA",
+    "color": "#2FDCF7",
     "translate": "trim_material.soulfire.crying_soul_crystal"
   },
   "ingredient": "soulfire:crying_soul_crystal",

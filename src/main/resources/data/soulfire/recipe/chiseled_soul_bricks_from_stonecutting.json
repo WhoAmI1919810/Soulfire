@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "soulfire:soul_bricks"
+  },
+  "result": {
+    "id": "soulfire:chiseled_soul_bricks",
+    "count": 1
+  }
+}

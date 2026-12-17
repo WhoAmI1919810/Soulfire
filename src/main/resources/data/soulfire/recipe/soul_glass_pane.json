@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "soulfire:soul_glass"
+    }
+  },
+  "result": {
+    "id": "soulfire:soul_glass_pane",
+    "count": 16
+  }
+}

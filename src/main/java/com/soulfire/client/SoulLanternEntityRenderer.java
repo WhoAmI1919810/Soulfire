@@ -55,7 +55,6 @@ public class SoulLanternEntityRenderer extends EntityRenderer<SoulLanternEntity>
         // 1. Floating 3D Lantern Body (full-bright cutout/emissive so the blue flame blazes cleanly!)
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(spinDeg));
-        poseStack.scale(scaleBoost, scaleBoost, scaleBoost);
 
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         PoseStack.Pose pose = poseStack.last();
@@ -90,24 +89,57 @@ public class SoulLanternEntityRenderer extends EntityRenderer<SoulLanternEntity>
         if (charges > 0) {
             VertexConsumer ringVc = buffer.getBuffer(RenderType.entityTranslucentEmissive(BEAM_TEX));
             PoseStack.Pose ringPose = poseStack.last();
-            float ringR = 0.44F + fireRecoil * 0.14F;
+            float orbitRadius = 0.44F + fireRecoil * 0.14F;
+            float ringR = orbitRadius * scaleBoost;
             float ringY = 0.24F;
             float ringAlpha = 90.0F + 115.0F * chargeRatio;
             int segs = 16;
             float vScroll = -time * 0.06F;
+            int innerR = entity.isInfinite() ? 245 : 155;
+            int innerG = entity.isInfinite() ? 196 : 66;
+            int innerB = entity.isInfinite() ? 92 : 232;
+            int outerR = entity.isInfinite() ? 216 : 73;
+            int outerG = entity.isInfinite() ? 116 : 240;
+            int outerB = 255;
             for (int i = 0; i < segs; i++) {
                 float a0 = time * 0.08F + (float) (i * Math.PI * 2.0 / segs);
                 float a1 = time * 0.08F + (float) ((i + 1) * Math.PI * 2.0 / segs);
                 float c0 = Mth.cos(a0), s0 = Mth.sin(a0);
                 float c1 = Mth.cos(a1), s1 = Mth.sin(a1);
                 ringVc.addVertex(ringPose, c0 * (ringR - 0.05F), ringY, s0 * (ringR - 0.05F))
-                        .setColor(155, 66, 232, (int) (ringAlpha * 0.45F)).setUv(0, vScroll).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(ringPose, 0, 1, 0);
+                        .setColor(innerR, innerG, innerB, (int) (ringAlpha * 0.55F)).setUv(0, vScroll).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(ringPose, 0, 1, 0);
                 ringVc.addVertex(ringPose, c1 * (ringR - 0.05F), ringY, s1 * (ringR - 0.05F))
-                        .setColor(155, 66, 232, (int) (ringAlpha * 0.45F)).setUv(1, vScroll).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(ringPose, 0, 1, 0);
+                        .setColor(innerR, innerG, innerB, (int) (ringAlpha * 0.55F)).setUv(1, vScroll).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(ringPose, 0, 1, 0);
                 ringVc.addVertex(ringPose, c1 * ringR, ringY, s1 * ringR)
-                        .setColor(73, 240, 255, (int) ringAlpha).setUv(1, vScroll + 0.4F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(ringPose, 0, 1, 0);
+                        .setColor(outerR, outerG, outerB, (int) ringAlpha).setUv(1, vScroll + 0.4F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(ringPose, 0, 1, 0);
                 ringVc.addVertex(ringPose, c0 * ringR, ringY, s0 * ringR)
-                        .setColor(73, 240, 255, (int) ringAlpha).setUv(0, vScroll + 0.4F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(ringPose, 0, 1, 0);
+                        .setColor(outerR, outerG, outerB, (int) ringAlpha).setUv(0, vScroll + 0.4F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(ringPose, 0, 1, 0);
+            }
+
+            // Soul Lure (诱魂 I): secondary tilted beckoning halo ring so lure lanterns read immediately at a glance
+            if (entity.hasSoulLure()) {
+                poseStack.pushPose();
+                poseStack.translate(0.0, ringY + 0.08F, 0.0);
+                poseStack.mulPose(Axis.YP.rotationDegrees(-time * 3.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(26.0F));
+                PoseStack.Pose lurePose = poseStack.last();
+                float lureR = ringR + 0.16F + Mth.sin(time * 0.18F) * 0.03F;
+                float lureAlpha = 110.0F + 85.0F * chargeRatio;
+                for (int i = 0; i < segs; i++) {
+                    float a0 = (float) (i * Math.PI * 2.0 / segs);
+                    float a1 = (float) ((i + 1) * Math.PI * 2.0 / segs);
+                    float c0 = Mth.cos(a0), s0 = Mth.sin(a0);
+                    float c1 = Mth.cos(a1), s1 = Mth.sin(a1);
+                    ringVc.addVertex(lurePose, c0 * (lureR - 0.045F), 0.0F, s0 * (lureR - 0.045F))
+                            .setColor(186, 98, 255, (int) (lureAlpha * 0.55F)).setUv(0, -vScroll).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(lurePose, 0, 1, 0);
+                    ringVc.addVertex(lurePose, c1 * (lureR - 0.045F), 0.0F, s1 * (lureR - 0.045F))
+                            .setColor(186, 98, 255, (int) (lureAlpha * 0.55F)).setUv(1, -vScroll).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(lurePose, 0, 1, 0);
+                    ringVc.addVertex(lurePose, c1 * lureR, 0.0F, s1 * lureR)
+                            .setColor(94, 244, 255, (int) lureAlpha).setUv(1, -vScroll + 0.4F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(lurePose, 0, 1, 0);
+                    ringVc.addVertex(lurePose, c0 * lureR, 0.0F, s0 * lureR)
+                            .setColor(94, 244, 255, (int) lureAlpha).setUv(0, -vScroll + 0.4F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(lurePose, 0, 1, 0);
+                }
+                poseStack.popPose();
             }
 
             // Orbiting luminous diamond pips representing remaining charges (1..4 volleys)
@@ -115,8 +147,8 @@ public class SoulLanternEntityRenderer extends EntityRenderer<SoulLanternEntity>
             VertexConsumer addVc = buffer.getBuffer(RenderType.lightning());
             for (int p = 0; p < pips; p++) {
                 float ang = -time * 0.14F + (float) (p * Math.PI * 2.0 / pips);
-                float px = Mth.cos(ang) * (ringR + 0.04F);
-                float pz = Mth.sin(ang) * (ringR + 0.04F);
+                float px = Mth.cos(ang) * (orbitRadius + 0.04F);
+                float pz = Mth.sin(ang) * (orbitRadius + 0.04F);
                 float py = ringY + Mth.sin(time * 0.2F + p * 1.6F) * 0.06F;
                 float pr = 0.065F;
                 for (int k = 0; k < 4; k++) {

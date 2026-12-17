@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "soulfire:block/soul_veined_basalt",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "soulfire:block/soul_veined_basalt"
+    },
+    "axis=z": {
+      "model": "soulfire:block/soul_veined_basalt",
+      "x": 90
+    }
+  }
+}

@@ -30,6 +30,16 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SOUL_SENSOR_LANTERN.get());
                         output.accept(ModItems.SOUL_ROD.get());
                         output.accept(ModItems.SOUL_RUNED_OBSIDIAN.get());
+                        output.accept(ModItems.SOUL_BRICKS.get());
+                        output.accept(ModItems.SOUL_BRICK_STAIRS.get());
+                        output.accept(ModItems.SOUL_BRICK_SLAB.get());
+                        output.accept(ModItems.SOUL_BRICK_WALL.get());
+                        output.accept(ModItems.CHISELED_SOUL_BRICKS.get());
+                        output.accept(ModItems.SOUL_GLASS.get());
+                        output.accept(ModItems.SOUL_GLASS_PANE.get());
+                        output.accept(ModItems.SOULFIRE_LAMP.get());
+                        output.accept(ModItems.SOUL_GRATE.get());
+                        output.accept(ModItems.SOUL_VEINED_BASALT.get());
                         output.accept(ModItems.CINDERED_SKULL.get());
                         output.accept(ModItems.CRYING_SOUL_ALTAR.get());
 
@@ -43,6 +53,7 @@ public final class ModCreativeTabs {
 
                         output.accept(ModItems.SOUL_STAFF.get());
                         output.accept(ModItems.SOUL_LANTERN_ITEM.get());
+                        output.accept(ModItems.CREATIVE_SOUL_LANTERN.get());
                         output.accept(ModItems.SOUL_FLINT_AND_STEEL.get());
                         output.accept(ModItems.SOUL_FIRE_CHARGE.get());
                         output.accept(ModItems.SOUL_FLARE_ROCKET.get());

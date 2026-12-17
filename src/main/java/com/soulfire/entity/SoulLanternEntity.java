@@ -6,27 +6,39 @@ import com.soulfire.network.SoulBurstVfxPayload;
 import com.soulfire.registry.ModDamageTypes;
 import com.soulfire.registry.ModEntities;
 import com.soulfire.soul.SoulBurnHelper;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
@@ -40,23 +52,33 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Deployed Soul-Catching Lantern Entity (实体态招魂提灯):
- * - Linked to the disabled Soul-Catching Lantern ItemStack remaining in the player's inventory.
+ * Deployed Soul-Catching Lantern Entity (实体态集魂提灯):
+ * - Linked to the disabled Soul Lantern ItemStack remaining in the player's inventory.
  * - Continuously syncs remaining charges live into the linked inventory stack (and mirrored Soul Staff bar!).
  * - Every 1 second (20t), fires up to 3 comets within 32 blocks (2 stored charges per shot;
  *   if 1 residual ember remains, uses it for 1 final shot so odd charges never get stranded):
  *     * Applies ONLY the {@code soulfire:soul_burn} status effect to mobs (NEVER Soul Fire flames!).
- *     * Priority: distinct unburned hostile mobs -> distinct burned hostile mobs -> distinct TNT -> cycle mobs.
- * - When depleted, punched to recall, or if owner moves >96m / changes dimension, dissipates cleanly
+ *     * Per-shot target priority (highest -> lowest, scaled by current {@code stacksPerShot = 1 + Soul Intensify}):
+ *       0 applications (unburned) -> 1 application -> unprimed TNT -> 2 applications -> 3+ applications (ascending).
+ * - With {@code soulfire:soul_lure} (诱魂 I), acts as a living aggro decoy that draws nearby hostile mobs
+ *   within 24 blocks to prioritize targeting the lantern; hostile hits drain Soul Charges instead of instant recall.
+ * - When depleted, punched by a player to recall, or if owner moves >96m / changes dimension, dissipates cleanly
  *   with NO item drop and unlocks the player's inventory lantern with exact remaining charges!
  */
-public class SoulLanternEntity extends Entity {
+public class SoulLanternEntity extends LivingEntity {
     public static final double RANGE = 32.0;
+    public static final double LURE_RANGE = 24.0;
+    public static final int LURE_INTERVAL_TICKS = 10;
     public static final double MAX_OWNER_DISTANCE = 96.0;
     public static final int VOLLEY_INTERVAL_TICKS = 20; // 1 second
     public static final int FIRST_VOLLEY_DELAY = 10;    // 0.5s after placement
@@ -64,22 +86,35 @@ public class SoulLanternEntity extends Entity {
     public static final int COST_PER_SHOT = 2;
     public static final int SOUL_BURN_DURATION = 120;
 
+    public static final int MAX_NOVA_LEVEL = 3;
+
+    /** Lightweight per-dimension index of live deployed lanterns so SoulEmberEntity and Soul Lure avoid wide scans. */
+    private static final Map<ResourceKey<Level>, Set<SoulLanternEntity>> ACTIVE_BY_DIM = new ConcurrentHashMap<>();
+
     private static final EntityDataAccessor<Integer> DATA_CHARGES =
             SynchedEntityData.defineId(SoulLanternEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_FIRE_PULSE =
             SynchedEntityData.defineId(SoulLanternEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_INFINITE =
+            SynchedEntityData.defineId(SoulLanternEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_LURE =
+            SynchedEntityData.defineId(SoulLanternEntity.class, EntityDataSerializers.BOOLEAN);
 
     @Nullable
     private UUID ownerUuid;
     private int fireTicker = 0;
     private int depleteDelay = -1;
+    private int mobHitCooldown = 0;
     private boolean finished = false;
-    private boolean novaTriggered = false;
+    private int lanternNovaEnchantLevel = 0;
+    private int novaLevel = 0;
     private boolean novaRefilled = false;
+    private int siphonLevel = 0;
 
     public SoulLanternEntity(EntityType<? extends SoulLanternEntity> type, Level level) {
         super(type, level);
         this.setNoGravity(true);
+        this.setHealth(this.getMaxHealth());
     }
 
     public SoulLanternEntity(Level level, double x, double y, double z, int charges, @Nullable UUID ownerUuid) {
@@ -89,18 +124,179 @@ public class SoulLanternEntity extends Entity {
         this.ownerUuid = ownerUuid;
     }
 
+    public static AttributeSupplier.Builder createAttributes() {
+        return LivingEntity.createLivingAttributes()
+                .add(Attributes.MAX_HEALTH, 20.0D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D);
+    }
+
+    public static Collection<SoulLanternEntity> getActiveLanterns(ServerLevel sl) {
+        Set<SoulLanternEntity> set = ACTIVE_BY_DIM.get(sl.dimension());
+        return set != null ? set : Collections.emptyList();
+    }
+
+    public static void clearActiveRegistry() {
+        ACTIVE_BY_DIM.clear();
+    }
+
+    @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (!level().isClientSide) {
+            ACTIVE_BY_DIM.computeIfAbsent(level().dimension(), k -> ConcurrentHashMap.newKeySet()).add(this);
+        }
+    }
+
+    @Override
+    public void onRemovedFromLevel() {
+        super.onRemovedFromLevel();
+        if (!level().isClientSide) {
+            Set<SoulLanternEntity> set = ACTIVE_BY_DIM.get(level().dimension());
+            if (set != null) {
+                set.remove(this);
+            }
+        }
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         builder.define(DATA_CHARGES, SoulLanternItem.MAX_CHARGES);
         builder.define(DATA_FIRE_PULSE, 0);
+        builder.define(DATA_INFINITE, false);
+        builder.define(DATA_LURE, false);
+    }
+
+    public boolean isInfinite() {
+        return this.entityData.get(DATA_INFINITE);
+    }
+
+    public void setInfinite(boolean infinite) {
+        this.entityData.set(DATA_INFINITE, infinite);
+        if (infinite) {
+            this.entityData.set(DATA_CHARGES, SoulLanternItem.MAX_CHARGES);
+            this.depleteDelay = -1;
+        }
+    }
+
+    public boolean hasSoulLure() {
+        return this.entityData.get(DATA_LURE);
+    }
+
+    public void setSoulLure(boolean lure) {
+        this.entityData.set(DATA_LURE, lure);
+    }
+
+    public int getLanternNovaEnchantLevel() {
+        return lanternNovaEnchantLevel;
+    }
+
+    public void setLanternNovaEnchantLevel(int level) {
+        this.lanternNovaEnchantLevel = level > 0 ? Mth.clamp(level, 1, MAX_NOVA_LEVEL) : 0;
+    }
+
+    public static boolean isLureEligible(Mob mob) {
+        if (!mob.isAlive() || mob.isSpectator()) return false;
+        if (!(mob instanceof Enemy)) return false;
+        if (mob instanceof SoulSovereignEntity
+                || mob instanceof DarkSoulCoreEntity
+                || mob instanceof SovereignLanternEntity
+                || mob instanceof EnderDragon) {
+            return false;
+        }
+        return true;
+    }
+
+    public boolean canLureMob(Mob mob) {
+        if (!this.isAlive() || this.finished || !this.hasSoulLure()) return false;
+        if (!isLureEligible(mob)) return false;
+        if (ownerUuid != null) {
+            if (mob instanceof TamableAnimal pet && ownerUuid.equals(pet.getOwnerUUID())) {
+                return false;
+            }
+            if (level() instanceof ServerLevel sl) {
+                Entity owner = sl.getEntity(ownerUuid);
+                if (owner != null && mob.isAlliedTo(owner)) {
+                    return false;
+                }
+            }
+        }
+        return mob.distanceToSqr(this) <= LURE_RANGE * LURE_RANGE;
+    }
+
+    @Nullable
+    public static SoulLanternEntity findNearestLureLantern(ServerLevel sl, Mob mob) {
+        if (!isLureEligible(mob)) return null;
+        Collection<SoulLanternEntity> lanterns = getActiveLanterns(sl);
+        if (lanterns.isEmpty()) return null;
+        SoulLanternEntity best = null;
+        double bestDistSqr = LURE_RANGE * LURE_RANGE;
+        for (SoulLanternEntity lantern : lanterns) {
+            if (!lantern.hasSoulLure() || !lantern.canLureMob(mob)) continue;
+            double d = mob.distanceToSqr(lantern);
+            if (d <= bestDistSqr) {
+                bestDistSqr = d;
+                best = lantern;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Redirects both Goal-based and Brain-based hostile mobs to prioritize attacking {@code lantern}.
+     * Returns true if the mob's target actually changed so fresh lure wisps can be emitted cleanly.
+     */
+    public static boolean redirectMobToLantern(Mob mob, SoulLanternEntity lantern) {
+        boolean changed = mob.getTarget() != lantern;
+        if (changed) {
+            mob.setTarget(lantern);
+        }
+        if (mob instanceof NeutralMob neutral) {
+            if (!lantern.getUUID().equals(neutral.getPersistentAngerTarget())) {
+                neutral.setPersistentAngerTarget(lantern.getUUID());
+                changed = true;
+            }
+            if (neutral.getRemainingPersistentAngerTime() < 120) {
+                neutral.setRemainingPersistentAngerTime(200);
+            }
+        }
+        Brain<?> brain = mob.getBrain();
+        if (brain.checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED)) {
+            if (brain.getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null) != lantern) {
+                changed = true;
+            }
+            brain.setMemory(MemoryModuleType.ATTACK_TARGET, lantern);
+            if (brain.checkMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryStatus.REGISTERED)) {
+                brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+            }
+        }
+        if (brain.checkMemory(MemoryModuleType.ANGRY_AT, MemoryStatus.REGISTERED)) {
+            brain.setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, lantern.getUUID(), 120L);
+        }
+        return changed;
+    }
+
+    private void lureNearbyHostiles(ServerLevel sl) {
+        if (!hasSoulLure() || finished || !isAlive()) return;
+        AABB box = getBoundingBox().inflate(LURE_RANGE);
+        List<Mob> mobs = sl.getEntitiesOfClass(Mob.class, box, this::canLureMob);
+        for (Mob mob : mobs) {
+            if (findNearestLureLantern(sl, mob) != this) continue;
+            if (redirectMobToLantern(mob, this)) {
+                sl.sendParticles(ParticleTypes.SOUL,
+                        mob.getX(), mob.getY() + mob.getBbHeight() + 0.35, mob.getZ(),
+                        3, 0.2, 0.12, 0.2, 0.02);
+            }
+        }
     }
 
     public int getCharges() {
-        return this.entityData.get(DATA_CHARGES);
+        return isInfinite() ? SoulLanternItem.MAX_CHARGES : this.entityData.get(DATA_CHARGES);
     }
 
     public void setCharges(int charges) {
-        this.entityData.set(DATA_CHARGES, Math.max(0, Math.min(SoulLanternItem.MAX_CHARGES, charges)));
+        int val = isInfinite() ? SoulLanternItem.MAX_CHARGES : Math.max(0, Math.min(SoulLanternItem.MAX_CHARGES, charges));
+        this.entityData.set(DATA_CHARGES, val);
     }
 
     public int getFirePulse() {
@@ -116,21 +312,51 @@ public class SoulLanternEntity extends Entity {
         return ownerUuid;
     }
 
+    public int getSiphonLevel() {
+        return siphonLevel;
+    }
+
+    public void setSiphonLevel(int level) {
+        this.siphonLevel = Math.max(0, level);
+    }
+
+    public boolean canAbsorbEmber() {
+        return this.isAlive() && !this.finished && !isInfinite() && getCharges() < SoulLanternItem.MAX_CHARGES;
+    }
+
     /**
-     * Triggered by the Soul Staff's {@code soulfire:lantern_nova} enchantment when the player casts Soul Burst:
-     * unleashes a non-destructive explosion matching vanilla TNT power (4.0F -> 8.0m radius & exact TNT damage/knockback
-     * formula), ignites nearby TNT blocks as non-destructive Soul TNT, refills this lantern to full capacity (32/32)
-     * AT MOST ONCE per deployed instance, marks this lantern to detonate once more when it naturally expires, and
-     * returns total actual HP/absorption damage dealt so it counts toward Soul Burst damage & cooldown reduction.
+     * Directly absorbs incoming Soul Embers while deployed, immediately updating the 3D lantern,
+     * cancelling pending depletion if rescued in time, and live-syncing to the linked inventory stack & Soul Staff bar.
      */
-    public float triggerNovaExplosion(ServerLevel sl, Player caster) {
+    public boolean absorbSoulEmber(ServerLevel sl, int gain) {
+        if (!canAbsorbEmber() || gain <= 0) return false;
+        int cur = getCharges();
+        int next = Math.min(SoulLanternItem.MAX_CHARGES, cur + gain);
+        if (next <= cur) return false;
+        setCharges(next);
+        this.depleteDelay = -1;
+        this.entityData.set(DATA_FIRE_PULSE, Math.max(getFirePulse(), 5));
+        syncLinkedItem(sl, next, true);
+        return true;
+    }
+
+    /**
+     * Triggered by the Soul Staff's {@code soulfire:lantern_nova} enchantment (levels 1..3) when the player casts Soul Burst:
+     * unleashes a non-destructive explosion matching vanilla TNT radius (4.0F -> 8.0m) with damage scaled to
+     * {@code 0.3 * level} of vanilla TNT damage (0.3x / 0.6x / 0.9x), ignites nearby TNT blocks as non-destructive Soul TNT,
+     * refills this lantern to full capacity (32/32) AT MOST ONCE per deployed instance, marks this lantern to detonate once
+     * more at the same level when it naturally expires, and returns total actual HP/absorption damage dealt so it counts
+     * toward Soul Burst damage & cooldown reduction.
+     */
+    public float triggerNovaExplosion(ServerLevel sl, Player caster, int level) {
         if (finished || !this.isAlive()) return 0.0F;
 
-        this.novaTriggered = true;
+        int clampedLevel = Mth.clamp(level, 1, MAX_NOVA_LEVEL);
+        this.novaLevel = Math.max(this.novaLevel, clampedLevel);
 
-        // Each deployed lantern instance may only refill its Soul Embers once (do not waste it if already at 32/32)
+        // Each deployed lantern instance may only refill its Soul Embers once (do not waste it if already at 32/32 or infinite)
         boolean didRefill = false;
-        if (!this.novaRefilled && (getCharges() < SoulLanternItem.MAX_CHARGES || this.depleteDelay >= 0)) {
+        if (!isInfinite() && !this.novaRefilled && (getCharges() < SoulLanternItem.MAX_CHARGES || this.depleteDelay >= 0)) {
             this.novaRefilled = true;
             didRefill = true;
             setCharges(SoulLanternItem.MAX_CHARGES);
@@ -139,18 +365,20 @@ public class SoulLanternEntity extends Entity {
         }
         this.entityData.set(DATA_FIRE_PULSE, 12);
 
-        return detonateNonDestructiveTntBlast(sl, caster, didRefill);
+        return detonateNonDestructiveTntBlast(sl, caster, clampedLevel, didRefill);
     }
 
     /**
-     * Unleashes a non-destructive blue-flame explosion matching vanilla TNT (radius 4.0F -> 8.0m entity range and exact
-     * {@code ExplosionDamageCalculator} damage/knockback), converts TNT blocks in range into non-destructive Soul TNT,
-     * and returns total actual HP/absorption damage dealt to living targets.
+     * Unleashes a non-destructive blue-flame explosion matching vanilla TNT radius (4.0F -> 8.0m entity range and exact
+     * {@code ExplosionDamageCalculator} knockback, with damage scaled to {@code 0.3 * novaLevel} of vanilla TNT damage),
+     * converts TNT blocks in range into non-destructive Soul TNT, and returns total actual HP/absorption damage dealt.
      */
-    private float detonateNonDestructiveTntBlast(ServerLevel sl, @Nullable LivingEntity caster, boolean withRefillChime) {
+    private float detonateNonDestructiveTntBlast(ServerLevel sl, @Nullable LivingEntity caster,
+                                                 int explosionLevel, boolean withRefillChime) {
         final float tntRadius = 4.0F;
         final double blastDiameter = tntRadius * 2.0D; // Vanilla TNT entity blast radius = 8.0 blocks
         final double blastDiameterSqr = blastDiameter * blastDiameter;
+        final float damageMultiplier = 0.3F * Mth.clamp(explosionLevel, 1, MAX_NOVA_LEVEL);
         Vec3 center = new Vec3(getX(), getY() + 0.45, getZ());
         UUID protectedOwner = caster != null ? caster.getUUID() : this.ownerUuid;
 
@@ -158,6 +386,7 @@ public class SoulLanternEntity extends Entity {
 
         AABB blastBox = new AABB(center, center).inflate(blastDiameter + 1.0);
         List<LivingEntity> victims = sl.getEntitiesOfClass(LivingEntity.class, blastBox, candidate -> {
+            if (candidate instanceof SoulLanternEntity) return false;
             if (!candidate.isAlive() || candidate.isSpectator()) return false;
             if (caster != null && (candidate == caster || candidate.isAlliedTo(caster))) return false;
             if (protectedOwner != null && protectedOwner.equals(candidate.getUUID())) return false;
@@ -180,8 +409,9 @@ public class SoulLanternEntity extends Entity {
             double impact = (1.0D - normDist) * (double) seen;
             if (impact <= 0.0D) continue;
 
-            // Exact vanilla ExplosionDamageCalculator.getEntityDamageAmount formula for TNT (radius 4.0F, diameter 8.0F)
-            float rawDamage = (float) ((impact * impact + impact) / 2.0D * 7.0D * blastDiameter + 1.0D);
+            // Vanilla ExplosionDamageCalculator.getEntityDamageAmount for TNT (radius 4.0F, diameter 8.0F), scaled by 0.3 * p
+            float tntDamage = (float) ((impact * impact + impact) / 2.0D * 7.0D * blastDiameter + 1.0D);
+            float rawDamage = tntDamage * damageMultiplier;
 
             // Allow Lantern Nova to land right after same-tick Soul Burst damage on the same target
             if (victim.invulnerableTime > 0 && ModDamageTypes.isSoulDamage(victim.getLastDamageSource())) {
@@ -199,21 +429,21 @@ public class SoulLanternEntity extends Entity {
                 if (arcTargets.size() < 16) {
                     arcTargets.add(new Vec3(victim.getX(), victim.getY() + victim.getBbHeight() * 0.5, victim.getZ()));
                 }
-            }
 
-            // Vanilla TNT radial knockback scaled by EXPLOSION_KNOCKBACK_RESISTANCE
-            double dx = victim.getX() - center.x;
-            double dy = victim.getEyeY() - center.y;
-            double dz = victim.getZ() - center.z;
-            double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            double kb = impact * (1.0D - victim.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE));
-            if (kb > 0.0D) {
-                if (len > 1.0e-4) {
-                    victim.setDeltaMovement(victim.getDeltaMovement().add((dx / len) * kb, (dy / len) * kb, (dz / len) * kb));
-                } else {
-                    victim.setDeltaMovement(victim.getDeltaMovement().add(0.0D, kb * 0.5D, 0.0D));
+                // Vanilla TNT radial knockback scaled by EXPLOSION_KNOCKBACK_RESISTANCE (only when target actually took damage)
+                double dx = victim.getX() - center.x;
+                double dy = victim.getEyeY() - center.y;
+                double dz = victim.getZ() - center.z;
+                double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                double kb = impact * (1.0D - victim.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE));
+                if (kb > 0.0D) {
+                    if (len > 1.0e-4) {
+                        victim.setDeltaMovement(victim.getDeltaMovement().add((dx / len) * kb, (dy / len) * kb, (dz / len) * kb));
+                    } else {
+                        victim.setDeltaMovement(victim.getDeltaMovement().add(0.0D, kb * 0.5D, 0.0D));
+                    }
+                    victim.hurtMarked = true;
                 }
-                victim.hurtMarked = true;
             }
         }
 
@@ -307,6 +537,34 @@ public class SoulLanternEntity extends Entity {
     }
 
     @Override
+    public Iterable<ItemStack> getArmorSlots() {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public ItemStack getItemBySlot(EquipmentSlot slot) {
+        return ItemStack.EMPTY;
+    }
+
+    @Override
+    public void setItemSlot(EquipmentSlot slot, ItemStack stack) {}
+
+    @Override
+    public HumanoidArm getMainArm() {
+        return HumanoidArm.RIGHT;
+    }
+
+    @Override
+    public boolean canUseSlot(EquipmentSlot slot) {
+        return false;
+    }
+
+    @Override
+    public boolean canTakeItem(ItemStack stack) {
+        return false;
+    }
+
+    @Override
     public boolean isPickable() {
         return !this.isRemoved();
     }
@@ -314,6 +572,100 @@ public class SoulLanternEntity extends Entity {
     @Override
     public boolean isPushable() {
         return false;
+    }
+
+    @Override
+    protected void doPush(Entity entity) {}
+
+    @Override
+    protected void pushEntities() {}
+
+    @Override
+    public void knockback(double strength, double x, double z) {}
+
+    @Override
+    public void travel(Vec3 travelVector) {
+        this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    @Override
+    public void aiStep() {
+        this.setDeltaMovement(Vec3.ZERO);
+        if (!this.level().isClientSide && this.getHealth() < this.getMaxHealth()) {
+            this.setHealth(this.getMaxHealth());
+        }
+    }
+
+    @Override
+    public boolean isAffectedByPotions() {
+        return false;
+    }
+
+    @Override
+    public boolean addEffect(MobEffectInstance effect, @Nullable Entity source) {
+        return false;
+    }
+
+    @Override
+    public void forceAddEffect(MobEffectInstance effect, @Nullable Entity source) {}
+
+    @Override
+    public boolean isInWall() {
+        return false;
+    }
+
+    @Override
+    protected int decreaseAirSupply(int currentAir) {
+        return currentAir;
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return false;
+    }
+
+    @Override
+    protected boolean shouldDropLoot() {
+        return false;
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    @Override
+    public boolean isIgnoringBlockTriggers() {
+        return true;
+    }
+
+    @Override
+    public boolean isSteppingCarefully() {
+        return true;
+    }
+
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        return this.isAlive() && !this.finished && this.hasSoulLure();
+    }
+
+    @Nullable
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource source) {
+        return null;
+    }
+
+    @Nullable
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        return null;
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        if (!level().isClientSide && level() instanceof ServerLevel sl) {
+            finishDeployment(sl, false);
+        }
     }
 
     @Override
@@ -341,10 +693,32 @@ public class SoulLanternEntity extends Entity {
                         getZ() + (random.nextDouble() - 0.5) * 0.3,
                         0.0, 0.03, 0.0);
             }
+            if (hasSoulLure() && tickCount % 20 == 0 && getCharges() > 0) {
+                // Subtle beckoning lure ring pulse around the decoy lantern
+                for (int i = 0; i < 8; i++) {
+                    double a = (Math.PI * 2.0 * i) / 8.0 + tickCount * 0.05;
+                    double dx = Math.cos(a);
+                    double dz = Math.sin(a);
+                    level().addParticle(ParticleTypes.SOUL_FIRE_FLAME,
+                            getX() + dx * 0.55, getY() + 0.42, getZ() + dz * 0.55,
+                            dx * 0.08, 0.01, dz * 0.08);
+                }
+            }
+            if (isInfinite() && tickCount % 6 == 0) {
+                level().addParticle(ParticleTypes.WITCH,
+                        getX() + (random.nextDouble() - 0.5) * 0.32,
+                        getY() + 0.48 + (random.nextDouble() - 0.5) * 0.2,
+                        getZ() + (random.nextDouble() - 0.5) * 0.32,
+                        0.0, 0.02, 0.0);
+            }
             return;
         }
 
         if (!(level() instanceof ServerLevel sl) || finished) return;
+
+        if (mobHitCooldown > 0) {
+            mobHitCooldown--;
+        }
 
         // If this entity was unloaded and its owner's item already auto-unlocked, discard silently to prevent duplicates!
         if (SoulLanternItem.consumeOrphanedUnlock(getUUID())) {
@@ -353,7 +727,7 @@ public class SoulLanternEntity extends Entity {
             return;
         }
 
-        // Auto-recall if owner switches dimension or walks >96m away (so the item never gets permanently stuck!)
+        // Auto-recall if owner switches dimension, walks >96m away, or (for infinite creative lanterns) goes offline!
         if (ownerUuid != null && tickCount % 20 == 0) {
             ServerPlayer ownerPlayer = sl.getServer().getPlayerList().getPlayer(ownerUuid);
             if (ownerPlayer != null) {
@@ -361,6 +735,9 @@ public class SoulLanternEntity extends Entity {
                     finishDeployment(sl, true);
                     return;
                 }
+            } else if (isInfinite()) {
+                finishDeployment(sl, true);
+                return;
             }
         }
 
@@ -383,6 +760,11 @@ public class SoulLanternEntity extends Entity {
             return;
         }
 
+        // Soul Lure (诱魂 I): actively redirect nearby hostile mobs to prioritize targeting this lantern
+        if (hasSoulLure() && (tickCount == 1 || tickCount % LURE_INTERVAL_TICKS == 0)) {
+            lureNearbyHostiles(sl);
+        }
+
         fireTicker++;
         if (fireTicker >= FIRST_VOLLEY_DELAY && (fireTicker - FIRST_VOLLEY_DELAY) % VOLLEY_INTERVAL_TICKS == 0) {
             fireSoulBurnVolley(sl);
@@ -390,7 +772,8 @@ public class SoulLanternEntity extends Entity {
     }
 
     private void fireSoulBurnVolley(ServerLevel sl) {
-        int charges = getCharges();
+        boolean infinite = isInfinite();
+        int charges = infinite ? SoulLanternItem.MAX_CHARGES : getCharges();
         if (charges <= 0) {
             depleteDelay = 0;
             return;
@@ -402,6 +785,7 @@ public class SoulLanternEntity extends Entity {
         double maxDistSqr = RANGE * RANGE;
 
         List<LivingEntity> candidates = sl.getEntitiesOfClass(LivingEntity.class, searchBox, e -> {
+            if (e instanceof SoulLanternEntity) return false;
             if (!e.isAlive() || e.isSpectator()) return false;
             if (!(e instanceof Enemy)) return false;
             if (owner != null && (e == owner || e.isAlliedTo(owner))) return false;
@@ -411,63 +795,106 @@ public class SoulLanternEntity extends Entity {
             return e.distanceToSqr(this) <= maxDistSqr;
         });
 
-        // Sort mobs: non-Soul-Burning strictly first, then nearest to farthest
-        if (candidates.size() > 1) {
-            candidates.sort(Comparator
-                    .comparing((LivingEntity e) -> SoulBurnHelper.hasSoulBurn(e))
-                    .thenComparingDouble(e -> e.distanceToSqr(this)));
-        }
-
-        // Only scan for TNT (lower priority than mobs) when fewer than SHOTS_PER_VOLLEY hostile mobs exist
-        List<BlockPos> tntTargets = candidates.size() < SHOTS_PER_VOLLEY
-                ? findNearbyTnt(sl, SHOTS_PER_VOLLEY - candidates.size())
-                : List.of();
-
-        if (candidates.isEmpty() && tntTargets.isEmpty()) {
-            return;
-        }
-
         int stacksPerShot = 1 + (livingOwner != null ? SoulStaffItem.getHeldSoulKindleLevel(livingOwner) : 0);
         List<Vec3> cometTargets = new ArrayList<>(SHOTS_PER_VOLLEY);
         int shotsFired = 0;
 
-        // Pass 1: hit up to 3 distinct hostile mobs (unburned first, nearest -> farthest)
-        for (int i = 0; i < candidates.size() && shotsFired < SHOTS_PER_VOLLEY && charges > 0; i++) {
-            LivingEntity target = candidates.get(i);
-            charges -= Math.min(charges, COST_PER_SHOT);
-            shotsFired++;
-            SoulBurnHelper.addSoulBurnStacks(target, SOUL_BURN_DURATION, stacksPerShot);
-            cometTargets.add(new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.55, target.getZ()));
-        }
+        // Per-shot strict target priority (highest -> lowest), scaled by stacksPerShot (1 + Soul Intensify):
+        //   0) 0 applications (burnLevel == 0)                       — nearest
+        //   1) 1 application  (1 .. stacksPerShot)                   — lowest burnLevel, then nearest
+        //   2) Unprimed TNT   (lazy-scanned only when needed)        — nearest
+        //   3) 2+ applications (ascending application count, then burnLevel, then nearest)
+        List<BlockPos> tntTargets = null;
+        int tntCursor = 0;
 
-        // Pass 2: if shots remain, ignite distinct nearest TNT blocks as non-destructive Soul TNT (lower priority than mobs)
-        for (int i = 0; i < tntTargets.size() && shotsFired < SHOTS_PER_VOLLEY && charges > 0; i++) {
-            BlockPos tntPos = tntTargets.get(i);
-            if (SoulBurnHelper.igniteSoulTnt(sl, tntPos, livingOwner)) {
-                charges -= Math.min(charges, COST_PER_SHOT);
-                shotsFired++;
-                cometTargets.add(Vec3.atCenterOf(tntPos));
+        while (shotsFired < SHOTS_PER_VOLLEY && (infinite || charges > 0)) {
+            LivingEntity bestTier0 = null;
+            double bestTier0Dist = Double.MAX_VALUE;
+
+            LivingEntity bestTier1 = null;
+            int bestTier1Lvl = Integer.MAX_VALUE;
+            double bestTier1Dist = Double.MAX_VALUE;
+
+            LivingEntity bestTier2Plus = null;
+            int bestTier2Apps = Integer.MAX_VALUE;
+            int bestTier2Lvl = Integer.MAX_VALUE;
+            double bestTier2Dist = Double.MAX_VALUE;
+
+            for (LivingEntity mob : candidates) {
+                if (!mob.isAlive()) continue;
+                int burnLevel = SoulBurnHelper.getSoulBurnLevel(mob);
+                int apps = burnLevel <= 0 ? 0 : (burnLevel + stacksPerShot - 1) / stacksPerShot;
+                double dist = mob.distanceToSqr(this);
+
+                if (apps == 0) {
+                    if (dist < bestTier0Dist) {
+                        bestTier0Dist = dist;
+                        bestTier0 = mob;
+                    }
+                } else if (apps == 1) {
+                    if (burnLevel < bestTier1Lvl || (burnLevel == bestTier1Lvl && dist < bestTier1Dist)) {
+                        bestTier1Lvl = burnLevel;
+                        bestTier1Dist = dist;
+                        bestTier1 = mob;
+                    }
+                } else {
+                    if (apps < bestTier2Apps
+                            || (apps == bestTier2Apps && burnLevel < bestTier2Lvl)
+                            || (apps == bestTier2Apps && burnLevel == bestTier2Lvl && dist < bestTier2Dist)) {
+                        bestTier2Apps = apps;
+                        bestTier2Lvl = burnLevel;
+                        bestTier2Dist = dist;
+                        bestTier2Plus = mob;
+                    }
+                }
             }
-        }
 
-        // Pass 3: if fewer than 3 distinct targets existed and at least 1 mob is in range, cycle extra shots onto mobs
-        int cycleIdx = 0;
-        while (shotsFired < SHOTS_PER_VOLLEY && charges > 0 && !candidates.isEmpty()) {
-            LivingEntity target = candidates.get(cycleIdx % candidates.size());
-            cycleIdx++;
-            if (!target.isAlive()) {
-                if (cycleIdx >= candidates.size() * SHOTS_PER_VOLLEY) break;
+            // Priority 0 & 1: 0-application (unburned) mobs, then 1-application mobs
+            LivingEntity chosenMob = bestTier0 != null ? bestTier0 : bestTier1;
+            if (chosenMob != null) {
+                if (!infinite) charges -= Math.min(charges, COST_PER_SHOT);
+                shotsFired++;
+                SoulBurnHelper.addSoulBurnStacks(chosenMob, SOUL_BURN_DURATION, stacksPerShot);
+                cometTargets.add(new Vec3(chosenMob.getX(), chosenMob.getY() + chosenMob.getBbHeight() * 0.55, chosenMob.getZ()));
                 continue;
             }
-            charges -= Math.min(charges, COST_PER_SHOT);
-            shotsFired++;
-            SoulBurnHelper.addSoulBurnStacks(target, SOUL_BURN_DURATION, stacksPerShot);
-            cometTargets.add(new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.55, target.getZ()));
+
+            // Priority 2: Unprimed TNT (higher priority than 2+ application mobs!)
+            if (tntTargets == null) {
+                tntTargets = findNearbyTnt(sl, SHOTS_PER_VOLLEY - shotsFired);
+            }
+            boolean ignitedTnt = false;
+            while (tntCursor < tntTargets.size()) {
+                BlockPos tntPos = tntTargets.get(tntCursor++);
+                if (SoulBurnHelper.igniteSoulTnt(sl, tntPos, livingOwner)) {
+                    if (!infinite) charges -= Math.min(charges, COST_PER_SHOT);
+                    shotsFired++;
+                    cometTargets.add(Vec3.atCenterOf(tntPos));
+                    ignitedTnt = true;
+                    break;
+                }
+            }
+            if (ignitedTnt) {
+                continue;
+            }
+
+            // Priority 3: 2-application mobs, then 3+ application mobs (ascending)
+            if (bestTier2Plus != null) {
+                if (!infinite) charges -= Math.min(charges, COST_PER_SHOT);
+                shotsFired++;
+                SoulBurnHelper.addSoulBurnStacks(bestTier2Plus, SOUL_BURN_DURATION, stacksPerShot);
+                cometTargets.add(new Vec3(bestTier2Plus.getX(), bestTier2Plus.getY() + bestTier2Plus.getBbHeight() * 0.55, bestTier2Plus.getZ()));
+                continue;
+            }
+
+            // No more eligible targets (mobs or TNT) in range
+            break;
         }
 
         if (shotsFired > 0) {
-            setCharges(charges);
-            syncLinkedItem(sl, charges, true);
+            int finalCharges = infinite ? SoulLanternItem.MAX_CHARGES : charges;
+            setCharges(finalCharges);
+            syncLinkedItem(sl, finalCharges, true);
             this.entityData.set(DATA_FIRE_PULSE, 8);
 
             double sx = getX();
@@ -479,7 +906,7 @@ public class SoulLanternEntity extends Entity {
             PacketDistributor.sendToPlayersNear(sl, null, sx, sy, sz, 48.0,
                     new SoulBurstVfxPayload(sx, sy, sz, 1.6F, SoulBurstVfxPayload.STYLE_LANTERN_VOLLEY, cometTargets));
 
-            if (charges <= 0) {
+            if (!infinite && finalCharges <= 0) {
                 depleteDelay = 4;
             }
         }
@@ -560,32 +987,78 @@ public class SoulLanternEntity extends Entity {
     public boolean hurt(DamageSource source, float amount) {
         if (this.isRemoved() || finished) return false;
         if (level().isClientSide) return true;
+        if (!(level() instanceof ServerLevel sl)) return false;
 
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            if (level() instanceof ServerLevel sl) {
-                finishDeployment(sl, false);
-            } else {
-                discard();
-            }
+            finishDeployment(sl, false);
             return true;
         }
 
-        if (level() instanceof ServerLevel sl) {
-            finishDeployment(sl, true);
+        Entity attacker = source.getEntity();
+        Entity direct = source.getDirectEntity();
+
+        // Player interaction:
+        // - Direct punch or player arrow cleanly recalls the lantern (preserving remaining charges).
+        // - Friendly Soul Burst / Lantern Nova / Soul Fireball / Soul TNT splashes are ignored.
+        if (attacker instanceof Player) {
+            if (ModDamageTypes.isSoulDamage(source)
+                    || direct instanceof SoulFireballEntity
+                    || direct instanceof PrimedTnt) {
+                return false;
+            }
+            if (direct instanceof Player || direct instanceof AbstractArrow) {
+                finishDeployment(sl, true);
+                return true;
+            }
+            return false;
+        }
+
+        // Ignore passive environmental damage (fire, lava, suffocation, drowning, fall, cactus)
+        if (attacker == null && direct == null && !source.is(DamageTypeTags.IS_EXPLOSION)) {
+            return false;
+        }
+
+        // Hostile mob melee / projectile / explosion hits:
+        // Absorb damage into Soul Charges with a brief hit cooldown instead of instant 1-hit removal!
+        if (mobHitCooldown > 0) {
+            return false;
+        }
+        mobHitCooldown = 10;
+        this.setHealth(this.getMaxHealth());
+        this.entityData.set(DATA_FIRE_PULSE, Math.max(getFirePulse(), 6));
+
+        sl.playSound(null, getX(), getY() + 0.4, getZ(),
+                SoundEvents.LANTERN_HIT, SoundSource.BLOCKS, 0.9F, 1.15F + sl.random.nextFloat() * 0.2F);
+        sl.playSound(null, getX(), getY() + 0.4, getZ(),
+                SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.BLOCKS, 0.65F, 1.35F);
+        sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getY() + 0.45, getZ(), 8, 0.24, 0.24, 0.24, 0.04);
+
+        if (!isInfinite()) {
+            int loss = Math.max(1, Mth.ceil(Math.max(1.0F, amount) * 0.4F));
+            int next = Math.max(0, getCharges() - loss);
+            setCharges(next);
+            syncLinkedItem(sl, next, next > 0);
+            if (next <= 0) {
+                finishDeployment(sl, false);
+            }
         }
         return true;
     }
 
     @Override
     public void remove(RemovalReason reason) {
+        if (!level().isClientSide) {
+            Set<SoulLanternEntity> set = ACTIVE_BY_DIM.get(level().dimension());
+            if (set != null) {
+                set.remove(this);
+            }
+        }
         if (!finished && reason.shouldDestroy() && level() instanceof ServerLevel sl) {
             finished = true;
             int remaining = getCharges();
             ServerPlayer holder = syncLinkedItem(sl, remaining, false);
             if (holder == null) {
                 SoulLanternItem.recordCompleted(getUUID(), remaining);
-            } else {
-                notifyDualWieldReverted(holder, remaining, remaining > 0);
             }
         }
         super.remove(reason);
@@ -603,16 +1076,14 @@ public class SoulLanternEntity extends Entity {
         ServerPlayer holder = syncLinkedItem(sl, remaining, false);
         if (holder == null) {
             SoulLanternItem.recordCompleted(getUUID(), remaining);
-        } else {
-            notifyDualWieldReverted(holder, remaining, recalled);
         }
 
-        // A lantern that experienced Lantern Nova triggers one final non-destructive TNT blast upon expiring naturally
-        if (!recalled && this.novaTriggered) {
+        // A lantern that experienced Lantern Nova triggers one final non-destructive blast (same level) upon expiring naturally
+        if (!recalled && this.novaLevel > 0) {
             LivingEntity caster = holder != null
                     ? holder
                     : (ownerUuid != null ? sl.getServer().getPlayerList().getPlayer(ownerUuid) : null);
-            detonateNonDestructiveTntBlast(sl, caster, false);
+            detonateNonDestructiveTntBlast(sl, caster, this.novaLevel, false);
         }
 
         sl.playSound(null, getX(), getY() + 0.4, getZ(), SoundEvents.LANTERN_BREAK, SoundSource.BLOCKS, 0.85F, recalled ? 1.25F : 1.0F);
@@ -627,17 +1098,6 @@ public class SoulLanternEntity extends Entity {
             }
         }
         discard();
-    }
-
-    private static void notifyDualWieldReverted(ServerPlayer holder, int remaining, boolean recalled) {
-        if (holder.getMainHandItem().getItem() instanceof SoulStaffItem
-                && holder.getOffhandItem().getItem() instanceof SoulLanternItem
-                && !SoulLanternItem.isDeployed(holder.getOffhandItem())) {
-            Component notice = recalled
-                    ? Component.translatable("message.soulfire.staff_lantern_recalled", remaining, SoulLanternItem.MAX_CHARGES)
-                    : Component.translatable("message.soulfire.staff_lantern_depleted");
-            holder.displayClientMessage(notice.copy().withStyle(ChatFormatting.GRAY), true);
-        }
     }
 
     /**
@@ -676,27 +1136,47 @@ public class SoulLanternEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.setHealth(this.getMaxHealth());
+        setInfinite(tag.getBoolean("Infinite"));
+        setSoulLure(tag.getBoolean("SoulLure"));
         setCharges(tag.getInt("Charges"));
         fireTicker = tag.getInt("FireTicker");
         depleteDelay = tag.contains("DepleteDelay") ? tag.getInt("DepleteDelay") : -1;
-        novaTriggered = tag.getBoolean("NovaTriggered");
+        setLanternNovaEnchantLevel(tag.getInt("NovaEnchantLevel"));
+        int loadedNova = tag.contains("NovaLevel") ? tag.getInt("NovaLevel") : (tag.getBoolean("NovaTriggered") ? 1 : 0);
+        novaLevel = loadedNova > 0 ? Mth.clamp(loadedNova, 1, MAX_NOVA_LEVEL) : 0;
         novaRefilled = tag.getBoolean("NovaRefilled");
+        siphonLevel = Math.max(0, tag.getInt("SiphonLevel"));
         if (tag.hasUUID("Owner")) {
             ownerUuid = tag.getUUID("Owner");
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (isInfinite()) {
+            tag.putBoolean("Infinite", true);
+        }
+        if (hasSoulLure()) {
+            tag.putBoolean("SoulLure", true);
+        }
         tag.putInt("Charges", getCharges());
         tag.putInt("FireTicker", fireTicker);
         tag.putInt("DepleteDelay", depleteDelay);
-        if (novaTriggered) {
-            tag.putBoolean("NovaTriggered", true);
+        if (lanternNovaEnchantLevel > 0) {
+            tag.putInt("NovaEnchantLevel", lanternNovaEnchantLevel);
+        }
+        if (novaLevel > 0) {
+            tag.putInt("NovaLevel", novaLevel);
         }
         if (novaRefilled) {
             tag.putBoolean("NovaRefilled", true);
+        }
+        if (siphonLevel > 0) {
+            tag.putInt("SiphonLevel", siphonLevel);
         }
         if (ownerUuid != null) {
             tag.putUUID("Owner", ownerUuid);

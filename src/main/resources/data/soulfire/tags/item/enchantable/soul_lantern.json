@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "soulfire:soul_lantern_item"
+    "soulfire:soul_lantern_item",
+    "soulfire:creative_soul_lantern"
   ]
 }

@@ -8,8 +8,8 @@
 - **Shift tooltips are evocative, not a wiki**:
   - Write brief, sensory, player-facing descriptions of *what the item does*, *how it feels*, and *how to trigger it* (covering all actual trigger paths, e.g., both plain Right-Click and Shift+Right-Click when applicable).
   - Do NOT dump encyclopedia specs, internal units, or formulas (`tick` counts, cooldown reduction formulas, exact shot rates, damage equations, or parenthetical edge-case clauses) into in-game tooltips.
-- **Temporary testing exception (Soul Burst damage readout)**:
-  - While the mod is still in gameplay testing, keep the Soul Burst damage feedback (`message.soulfire.staff_burst_feedback`). Do not expand this into tutorial copy; all existing test copy is scheduled for removal/rewrite once gameplay testing finishes.
+- **Zero Soul Burst damage/status spam**:
+  - Do NOT re-add `message.soulfire.staff_burst_feedback` or any actionbar/chat damage readout when Soul Burst triggers.
 
 ## Confirmed Mod Design Guardrails
 

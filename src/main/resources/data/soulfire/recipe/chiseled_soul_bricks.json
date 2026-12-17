@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "soulfire:soul_brick_slab"
+    }
+  },
+  "result": {
+    "id": "soulfire:chiseled_soul_bricks",
+    "count": 1
+  }
+}

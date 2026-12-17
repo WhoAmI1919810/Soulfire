@@ -192,7 +192,12 @@
           "cullface": "up"
         }
       },
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
     }
   ]
 }

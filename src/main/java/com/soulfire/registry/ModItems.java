@@ -39,6 +39,28 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CRYING_SOUL_ALTAR = ITEMS.registerSimpleBlockItem(
             "crying_soul_altar", ModBlocks.CRYING_SOUL_ALTAR, new Item.Properties().rarity(Rarity.EPIC).fireResistant());
 
+    // Soul Sand Valley & Cold-Flame building block items
+    public static final DeferredItem<BlockItem> SOUL_BRICKS = ITEMS.registerSimpleBlockItem(
+            "soul_bricks", ModBlocks.SOUL_BRICKS, new Item.Properties().fireResistant());
+    public static final DeferredItem<BlockItem> SOUL_BRICK_STAIRS = ITEMS.registerSimpleBlockItem(
+            "soul_brick_stairs", ModBlocks.SOUL_BRICK_STAIRS, new Item.Properties().fireResistant());
+    public static final DeferredItem<BlockItem> SOUL_BRICK_SLAB = ITEMS.registerSimpleBlockItem(
+            "soul_brick_slab", ModBlocks.SOUL_BRICK_SLAB, new Item.Properties().fireResistant());
+    public static final DeferredItem<BlockItem> SOUL_BRICK_WALL = ITEMS.registerSimpleBlockItem(
+            "soul_brick_wall", ModBlocks.SOUL_BRICK_WALL, new Item.Properties().fireResistant());
+    public static final DeferredItem<BlockItem> CHISELED_SOUL_BRICKS = ITEMS.registerSimpleBlockItem(
+            "chiseled_soul_bricks", ModBlocks.CHISELED_SOUL_BRICKS, new Item.Properties().fireResistant());
+    public static final DeferredItem<BlockItem> SOUL_GLASS = ITEMS.registerSimpleBlockItem(
+            "soul_glass", ModBlocks.SOUL_GLASS, new Item.Properties().fireResistant());
+    public static final DeferredItem<BlockItem> SOUL_GLASS_PANE = ITEMS.registerSimpleBlockItem(
+            "soul_glass_pane", ModBlocks.SOUL_GLASS_PANE, new Item.Properties().fireResistant());
+    public static final DeferredItem<BlockItem> SOULFIRE_LAMP = ITEMS.registerSimpleBlockItem(
+            "soulfire_lamp", ModBlocks.SOULFIRE_LAMP, new Item.Properties().fireResistant());
+    public static final DeferredItem<BlockItem> SOUL_GRATE = ITEMS.registerSimpleBlockItem(
+            "soul_grate", ModBlocks.SOUL_GRATE, new Item.Properties().fireResistant());
+    public static final DeferredItem<BlockItem> SOUL_VEINED_BASALT = ITEMS.registerSimpleBlockItem(
+            "soul_veined_basalt", ModBlocks.SOUL_VEINED_BASALT, new Item.Properties().fireResistant());
+
     // Core materials
     public static final DeferredItem<Item> SOUL_BLAZE_ROD = ITEMS.register(
             "soul_blaze_rod", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
@@ -76,6 +98,8 @@ public final class ModItems {
             "soul_flint_and_steel", () -> new SoulFlintAndSteelItem(new Item.Properties().stacksTo(1).durability(128).fireResistant()));
     public static final DeferredItem<SoulLanternItem> SOUL_LANTERN_ITEM = ITEMS.register(
             "soul_lantern_item", () -> new SoulLanternItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant()));
+    public static final DeferredItem<SoulLanternItem> CREATIVE_SOUL_LANTERN = ITEMS.register(
+            "creative_soul_lantern", () -> new SoulLanternItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant(), true));
 
     // Spawn eggs
     public static final DeferredItem<DeferredSpawnEggItem> SOUL_BLAZE_SPAWN_EGG = ITEMS.register(

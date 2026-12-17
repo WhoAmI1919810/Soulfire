@@ -4,20 +4,244 @@
     "front": "soulfire:block/cindered_skull_front",
     "side": "soulfire:block/cindered_skull_side",
     "top": "soulfire:block/cindered_skull_top",
-    "particle": "soulfire:block/cindered_skull_side"
+    "particle": "soulfire:block/cindered_skull_side",
+    "bottom": "soulfire:block/cindered_skull_bottom",
+    "eyes": "soulfire:block/cindered_skull_eyes"
   },
   "elements": [
     {
-      "from": [4, 0, 4],
-      "to": [12, 8, 12],
+      "from": [
+        4,
+        2,
+        4
+      ],
+      "to": [
+        12,
+        9,
+        12
+      ],
       "faces": {
-        "north": { "uv": [4, 4, 12, 12], "texture": "#front" },
-        "south": { "uv": [4, 4, 12, 12], "texture": "#side" },
-        "east":  { "uv": [4, 4, 12, 12], "texture": "#side" },
-        "west":  { "uv": [4, 4, 12, 12], "texture": "#side" },
-        "up":    { "uv": [4, 4, 12, 12], "texture": "#top" },
-        "down":  { "uv": [4, 4, 12, 12], "texture": "#top" }
+        "north": {
+          "texture": "#front",
+          "uv": [
+            4,
+            4,
+            12,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            4,
+            7,
+            12,
+            14
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            4,
+            7,
+            12,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            4,
+            7,
+            12,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#top",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        },
+        "down": {
+          "texture": "#side",
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        0,
+        4
+      ],
+      "to": [
+        11,
+        2,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            5,
+            10,
+            11,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            5,
+            14,
+            11,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            6,
+            14,
+            12,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            4,
+            14,
+            10,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            5,
+            4,
+            11,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#bottom",
+          "uv": [
+            5,
+            4,
+            11,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        7,
+        3
+      ],
+      "to": [
+        12,
+        8,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            4,
+            5,
+            12,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            4,
+            8,
+            12,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            12,
+            8,
+            13,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            3,
+            8,
+            4,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            4,
+            3,
+            12,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#side",
+          "uv": [
+            4,
+            12,
+            12,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2,
+        4
+      ],
+      "to": [
+        12,
+        9,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#eyes",
+          "uv": [
+            4,
+            4,
+            12,
+            11
+          ]
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
       }
     }
-  ]
+  ],
+  "render_type": "minecraft:cutout"
 }

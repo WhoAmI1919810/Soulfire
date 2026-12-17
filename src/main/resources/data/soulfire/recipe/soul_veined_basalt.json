@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " B ",
+    "BPB",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:basalt"
+    },
+    "P": {
+      "item": "soulfire:soul_blaze_powder"
+    }
+  },
+  "result": {
+    "id": "soulfire:soul_veined_basalt",
+    "count": 4
+  }
+}

@@ -330,6 +330,46 @@ public final class SoulBurnHelper {
         applySoulBurnAndFire(target, durationTicks, durationTicks, stacksToAdd, reinforcedFire);
     }
 
+    public static final int SOUL_ASPECT_MIN_REFRESH_TICKS = 40; // 2.0 seconds floor when stacking onto existing Soul Burn
+
+    /**
+     * Soul Aspect (灵魂火焰附加) Soul Burn stacking rule:
+     * - If the target does NOT currently have Soul Burn: applies {@code initialBurnTicks} with {@code stacksToAdd}.
+     * - If the target ALREADY has Soul Burn: stacks {@code +stacksToAdd} levels WITHOUT refreshing its duration;
+     *   if remaining duration is less than 2 seconds (40 ticks), refreshes duration up to 2 seconds (40 ticks).
+     * Also ignites blue Soul Fire flames for {@code fireDurationTicks}.
+     */
+    public static void applySoulAspectBurnAndFire(LivingEntity target, int initialBurnTicks, int fireDurationTicks,
+                                                  int stacksToAdd, boolean reinforcedFire) {
+        if (target.level().isClientSide || initialBurnTicks <= 0 || stacksToAdd <= 0) return;
+        if (tryBlockSoulBurnWithWard(target, false)) return;
+
+        if (target instanceof SoulBlazeEntity blaze) {
+            blaze.onSoulIgnited();
+        }
+        if (target instanceof CinderedSkeletonEntity cindered && cindered.isAshPile()) {
+            cindered.purifyFromAsh(null);
+            return;
+        }
+
+        MobEffectInstance existing = target.getEffect(ModMobEffects.SOUL_BURN);
+        int currentLevel = existing != null ? existing.getAmplifier() + 1 : 0;
+        int nextLevel = Math.min(MAX_STACKED_SOUL_BURN_LEVEL, Math.max(currentLevel, currentLevel + stacksToAdd));
+        int nextAmp = Math.max(0, nextLevel - 1);
+        int nextDur = existing == null
+                ? initialBurnTicks
+                : Math.max(existing.getDuration(), SOUL_ASPECT_MIN_REFRESH_TICKS);
+
+        target.addEffect(new MobEffectInstance(ModMobEffects.SOUL_BURN, nextDur, nextAmp, false, true, true));
+
+        SoulBurnData data = target.getData(ModAttachments.SOUL_BURN.get());
+        syncToTracking(target, data, true);
+
+        if (target.isAlive() && fireDurationTicks > 0) {
+            applySoulFire(target, fireDurationTicks, reinforcedFire || getSoulBurnLevel(target) >= 2);
+        }
+    }
+
     /**
      * Stacks {@code stacksToAdd} levels of {@code soulfire:soul_burn} with {@code burnDurationTicks}
      * AND applies blue Soul Fire ignition with {@code fireDurationTicks}.
@@ -494,7 +534,7 @@ public final class SoulBurnHelper {
         AABB box = target.getBoundingBox().inflate(radius);
         double radiusSqr = radius * radius;
         List<LivingEntity> neighbors = level.getEntitiesOfClass(LivingEntity.class, box, candidate -> {
-            if (candidate == target || !candidate.isAlive() || candidate.isSpectator()) return false;
+            if (candidate == target || candidate instanceof com.soulfire.entity.SoulLanternEntity || !candidate.isAlive() || candidate.isSpectator()) return false;
             if (attacker != null && (candidate == attacker || candidate.isAlliedTo(attacker))) return false;
             if (candidate instanceof TamableAnimal pet && attacker != null && attacker.getUUID().equals(pet.getOwnerUUID())) {
                 return false;

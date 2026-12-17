@@ -1,21 +1,21 @@
 {
-  "anvil_cost": 6,
+  "anvil_cost": 4,
   "description": {
     "translate": "enchantment.soulfire.lantern_nova"
   },
   "max_cost": {
-    "base": 60,
-    "per_level_above_first": 0
+    "base": 50,
+    "per_level_above_first": 12
   },
-  "max_level": 1,
+  "max_level": 3,
   "min_cost": {
-    "base": 25,
-    "per_level_above_first": 0
+    "base": 15,
+    "per_level_above_first": 12
   },
   "slots": [
     "mainhand",
     "offhand"
   ],
-  "supported_items": "#soulfire:enchantable/soul_staff",
+  "supported_items": "#soulfire:enchantable/soul_lantern",
   "weight": 1
 }

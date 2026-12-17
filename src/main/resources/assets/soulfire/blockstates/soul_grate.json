@@ -1,0 +1,2404 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "heat": "0",
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_0000"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_0000"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_1000"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_1000"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "false",
+        "east": "true",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_0100"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "false",
+        "east": "true",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_0100"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_0010"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_0010"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_0001"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_0001"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "true",
+        "east": "false",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_1010"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "true",
+        "east": "false",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_1010"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "false",
+        "east": "true",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_0101"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "false",
+        "east": "true",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_0101"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "true",
+        "east": "true",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_1100"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "true",
+        "east": "true",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_1100"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "false",
+        "east": "true",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_0110"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "false",
+        "east": "true",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_0110"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_0011"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_0011"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_1001"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_1001"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "true",
+        "east": "true",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_1101"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "true",
+        "east": "true",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_1101"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "true",
+        "east": "true",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_1110"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "true",
+        "east": "true",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_1110"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "false",
+        "east": "true",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_0111"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "false",
+        "east": "true",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_0111"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "true",
+        "east": "false",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_1011"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "true",
+        "east": "false",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_1011"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "north": "true",
+        "east": "true",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_up_1111"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "north": "true",
+        "east": "true",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_up_1111"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "false",
+        "east": "false",
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_0000"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "false",
+        "east": "false",
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_0000"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "true",
+        "east": "false",
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_1000"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "true",
+        "east": "false",
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_1000"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "false",
+        "east": "true",
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_0100"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "false",
+        "east": "true",
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_0100"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "false",
+        "east": "false",
+        "north": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_0010"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "false",
+        "east": "false",
+        "north": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_0010"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "false",
+        "east": "false",
+        "north": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_0001"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "false",
+        "east": "false",
+        "north": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_0001"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "true",
+        "east": "false",
+        "north": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_1010"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "true",
+        "east": "false",
+        "north": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_1010"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "false",
+        "east": "true",
+        "north": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_0101"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "false",
+        "east": "true",
+        "north": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_0101"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "true",
+        "east": "true",
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_1100"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "true",
+        "east": "true",
+        "north": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_1100"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "false",
+        "east": "true",
+        "north": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_0110"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "false",
+        "east": "true",
+        "north": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_0110"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "false",
+        "east": "false",
+        "north": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_0011"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "false",
+        "east": "false",
+        "north": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_0011"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "true",
+        "east": "false",
+        "north": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_1001"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "true",
+        "east": "false",
+        "north": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_1001"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "true",
+        "east": "true",
+        "north": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_1101"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "true",
+        "east": "true",
+        "north": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_1101"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "true",
+        "east": "true",
+        "north": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_1110"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "true",
+        "east": "true",
+        "north": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_1110"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "false",
+        "east": "true",
+        "north": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_0111"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "false",
+        "east": "true",
+        "north": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_0111"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "true",
+        "east": "false",
+        "north": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_1011"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "true",
+        "east": "false",
+        "north": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_1011"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "south": "true",
+        "east": "true",
+        "north": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_down_1111"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "south": "true",
+        "east": "true",
+        "north": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_down_1111"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "west": "false",
+        "down": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0000"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "west": "false",
+        "down": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0000"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "west": "false",
+        "down": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1000"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "west": "false",
+        "down": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1000"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "west": "true",
+        "down": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0100"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "west": "true",
+        "down": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0100"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "west": "false",
+        "down": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0010"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "west": "false",
+        "down": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0010"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "west": "false",
+        "down": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0001"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "west": "false",
+        "down": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0001"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "west": "false",
+        "down": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1010"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "west": "false",
+        "down": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1010"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "west": "true",
+        "down": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0101"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "west": "true",
+        "down": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0101"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "west": "true",
+        "down": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1100"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "west": "true",
+        "down": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1100"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "west": "true",
+        "down": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0110"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "west": "true",
+        "down": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0110"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "west": "false",
+        "down": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0011"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "west": "false",
+        "down": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0011"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "west": "false",
+        "down": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1001"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "west": "false",
+        "down": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1001"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "west": "true",
+        "down": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1101"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "west": "true",
+        "down": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1101"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "west": "true",
+        "down": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1110"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "west": "true",
+        "down": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1110"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "west": "true",
+        "down": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0111"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "west": "true",
+        "down": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0111"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "west": "false",
+        "down": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1011"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "west": "false",
+        "down": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1011"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "west": "true",
+        "down": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1111"
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "west": "true",
+        "down": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1111"
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "north": "false",
+        "down": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0000",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "north": "false",
+        "down": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0000",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "north": "false",
+        "down": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1000",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "north": "false",
+        "down": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1000",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "north": "true",
+        "down": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0100",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "north": "true",
+        "down": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0100",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "north": "false",
+        "down": "true",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0010",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "north": "false",
+        "down": "true",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0010",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "north": "false",
+        "down": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0001",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "north": "false",
+        "down": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0001",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "north": "false",
+        "down": "true",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1010",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "north": "false",
+        "down": "true",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1010",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "north": "true",
+        "down": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0101",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "north": "true",
+        "down": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0101",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "north": "true",
+        "down": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1100",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "north": "true",
+        "down": "false",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1100",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "north": "true",
+        "down": "true",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0110",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "north": "true",
+        "down": "true",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0110",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "north": "false",
+        "down": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0011",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "north": "false",
+        "down": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0011",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "north": "false",
+        "down": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1001",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "north": "false",
+        "down": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1001",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "north": "true",
+        "down": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1101",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "north": "true",
+        "down": "false",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1101",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "north": "true",
+        "down": "true",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1110",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "north": "true",
+        "down": "true",
+        "south": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1110",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "north": "true",
+        "down": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0111",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "north": "true",
+        "down": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0111",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "north": "false",
+        "down": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1011",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "north": "false",
+        "down": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1011",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "north": "true",
+        "down": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1111",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "north": "true",
+        "down": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1111",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "east": "false",
+        "down": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0000",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "east": "false",
+        "down": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0000",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "east": "false",
+        "down": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1000",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "east": "false",
+        "down": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1000",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "east": "true",
+        "down": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0100",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "east": "true",
+        "down": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0100",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "east": "false",
+        "down": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0010",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "east": "false",
+        "down": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0010",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "east": "false",
+        "down": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0001",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "east": "false",
+        "down": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0001",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "east": "false",
+        "down": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1010",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "east": "false",
+        "down": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1010",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "east": "true",
+        "down": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0101",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "east": "true",
+        "down": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0101",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "east": "true",
+        "down": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1100",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "east": "true",
+        "down": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1100",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "east": "true",
+        "down": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0110",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "east": "true",
+        "down": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0110",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "east": "false",
+        "down": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0011",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "east": "false",
+        "down": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0011",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "east": "false",
+        "down": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1001",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "east": "false",
+        "down": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1001",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "east": "true",
+        "down": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1101",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "east": "true",
+        "down": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1101",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "east": "true",
+        "down": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1110",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "east": "true",
+        "down": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1110",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "east": "true",
+        "down": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0111",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "east": "true",
+        "down": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0111",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "east": "false",
+        "down": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1011",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "east": "false",
+        "down": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1011",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "east": "true",
+        "down": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1111",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "east": "true",
+        "down": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1111",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "south": "false",
+        "down": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0000",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "south": "false",
+        "down": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0000",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "south": "false",
+        "down": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1000",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "south": "false",
+        "down": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1000",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "south": "true",
+        "down": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0100",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "south": "true",
+        "down": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0100",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "south": "false",
+        "down": "true",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0010",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "south": "false",
+        "down": "true",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0010",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "south": "false",
+        "down": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0001",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "south": "false",
+        "down": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0001",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "south": "false",
+        "down": "true",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1010",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "south": "false",
+        "down": "true",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1010",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "south": "true",
+        "down": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0101",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "south": "true",
+        "down": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0101",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "south": "true",
+        "down": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1100",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "south": "true",
+        "down": "false",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1100",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "south": "true",
+        "down": "true",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0110",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "south": "true",
+        "down": "true",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0110",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "south": "false",
+        "down": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0011",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "south": "false",
+        "down": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0011",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "south": "false",
+        "down": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1001",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "south": "false",
+        "down": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1001",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "south": "true",
+        "down": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1101",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "south": "true",
+        "down": "false",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1101",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "south": "true",
+        "down": "true",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1110",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "south": "true",
+        "down": "true",
+        "north": "false"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1110",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "false",
+        "south": "true",
+        "down": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_0111",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "false",
+        "south": "true",
+        "down": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_0111",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "south": "false",
+        "down": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1011",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "south": "false",
+        "down": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1011",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "0",
+        "up": "true",
+        "south": "true",
+        "down": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_side_1111",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "heat": "1|2|3",
+        "up": "true",
+        "south": "true",
+        "down": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "soulfire:block/soul_grate_lit_side_1111",
+        "y": 270
+      }
+    }
+  ]
+}

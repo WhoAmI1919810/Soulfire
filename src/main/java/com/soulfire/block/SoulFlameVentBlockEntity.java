@@ -58,7 +58,8 @@ public class SoulFlameVentBlockEntity extends BlockEntity {
         // Damage & ignite LivingEntities ONLY (never ItemEntity or blocks!)
         BlockPos endPos = pos.relative(dir, reach);
         AABB jetBox = new AABB(pos.relative(dir)).minmax(new AABB(endPos)).inflate(0.15);
-        List<LivingEntity> victims = sl.getEntitiesOfClass(LivingEntity.class, jetBox, LivingEntity::isAlive);
+        List<LivingEntity> victims = sl.getEntitiesOfClass(LivingEntity.class, jetBox,
+                e -> !(e instanceof com.soulfire.entity.SoulLanternEntity) && e.isAlive());
         boolean dealDamage = (be.tickCounter % 15 == 0);
         for (LivingEntity victim : victims) {
             SoulBurnHelper.applySoulFire(victim, 60, false);

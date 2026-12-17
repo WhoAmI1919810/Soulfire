@@ -17,6 +17,6 @@
   "slots": [
     "mainhand"
   ],
-  "supported_items": "#minecraft:enchantable/fire_aspect",
+  "supported_items": "#soulfire:enchantable/soul_aspect",
   "weight": 2
 }

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "soulfire:soul_bricks",
+    "soulfire:soul_brick_stairs",
+    "soulfire:soul_brick_slab",
+    "soulfire:chiseled_soul_bricks"
+  ]
+}

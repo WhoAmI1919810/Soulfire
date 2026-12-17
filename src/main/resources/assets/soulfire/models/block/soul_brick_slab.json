@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "soulfire:block/soul_bricks",
+    "side": "soulfire:block/soul_bricks",
+    "top": "soulfire:block/soul_bricks"
+  }
+}

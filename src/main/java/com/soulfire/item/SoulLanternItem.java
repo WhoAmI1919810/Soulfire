@@ -2,6 +2,7 @@ package com.soulfire.item;
 
 import com.soulfire.entity.SoulLanternEntity;
 import com.soulfire.registry.ModDataComponents;
+import com.soulfire.registry.ModEnchantments;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,19 +49,41 @@ public class SoulLanternItem extends Item {
     /** UUIDs of unloaded lantern entities whose inventory item already unlocked (so reloading the chunk discards them cleanly). */
     private static final Set<UUID> ORPHANED_UNLOCKED_IDS = ConcurrentHashMap.newKeySet();
 
+    private final boolean infinite;
+
     public SoulLanternItem(Properties properties) {
+        this(properties, false);
+    }
+
+    public SoulLanternItem(Properties properties, boolean infinite) {
         super(properties);
+        this.infinite = infinite;
+    }
+
+    public boolean isInfinite() {
+        return infinite;
+    }
+
+    public static boolean isLantern(ItemStack stack) {
+        return stack.getItem() instanceof SoulLanternItem;
+    }
+
+    public static boolean isInfinite(ItemStack stack) {
+        return stack.getItem() instanceof SoulLanternItem lantern && lantern.isInfinite();
     }
 
     public static int getCharges(ItemStack stack) {
+        if (isInfinite(stack)) return MAX_CHARGES;
         return Mth.clamp(stack.getOrDefault(ModDataComponents.SOUL_CHARGES.get(), 0), 0, MAX_CHARGES);
     }
 
     public static void setCharges(ItemStack stack, int value) {
+        if (isInfinite(stack)) return;
         stack.set(ModDataComponents.SOUL_CHARGES.get(), Mth.clamp(value, 0, MAX_CHARGES));
     }
 
     public static boolean addCharges(ItemStack stack, int delta) {
+        if (isInfinite(stack)) return false;
         int cur = getCharges(stack);
         int next = Mth.clamp(cur + delta, 0, MAX_CHARGES);
         if (next == cur) return false;
@@ -102,6 +125,11 @@ public class SoulLanternItem extends Item {
 
     public static boolean consumeOrphanedUnlock(UUID entityId) {
         return ORPHANED_UNLOCKED_IDS.remove(entityId);
+    }
+
+    public static void clearRuntimeCaches() {
+        COMPLETED_CHARGES.clear();
+        ORPHANED_UNLOCKED_IDS.clear();
     }
 
     /** Finds the linked lantern ItemStack inside a player's inventory (main, offhand, armor, or cursor). */
@@ -156,6 +184,11 @@ public class SoulLanternItem extends Item {
             }
         }
 
+        // Login / chunk-load grace window (5s) so freshly joining players don't orphan a still-loading deployed lantern
+        if (entity.tickCount < 100) {
+            return;
+        }
+
         // Entity is no longer loaded anywhere (e.g. instant teleport unloading chunk or world cleanup) -> unlock & mark orphan!
         if (ORPHANED_UNLOCKED_IDS.size() > 512) {
             ORPHANED_UNLOCKED_IDS.clear();
@@ -183,11 +216,6 @@ public class SoulLanternItem extends Item {
     public static InteractionResult tryDeployOnBlock(Level level, @Nullable Player player, ItemStack lanternStack,
                                                      BlockPos clickedPos, Direction face, boolean passWhenEmpty) {
         if (isDeployed(lanternStack)) {
-            if (!level.isClientSide && player != null) {
-                player.displayClientMessage(Component.translatable(
-                        "message.soulfire.lantern_deployed_disabled", getCharges(lanternStack), MAX_CHARGES)
-                        .withStyle(ChatFormatting.GRAY), true);
-            }
             return InteractionResult.FAIL;
         }
 
@@ -197,8 +225,8 @@ public class SoulLanternItem extends Item {
         if (charges <= 0 && !creative) {
             if (!passWhenEmpty) {
                 if (!level.isClientSide && player != null) {
-                    player.displayClientMessage(Component.translatable("message.soulfire.lantern_empty")
-                            .withStyle(ChatFormatting.GRAY), true);
+                    level.playSound(null, player.getX(), player.getY() + 1.0, player.getZ(),
+                            SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.35F, 1.5F);
                 }
                 return InteractionResult.FAIL;
             }
@@ -211,11 +239,28 @@ public class SoulLanternItem extends Item {
         double sz = placePos.getZ() + 0.5;
 
         if (!level.isClientSide && level instanceof ServerLevel sl) {
-            int deployedCharges = (creative && charges <= 0) ? MAX_CHARGES : charges;
+            boolean infiniteLantern = isInfinite(lanternStack);
+            int deployedCharges = (infiniteLantern || (creative && charges <= 0)) ? MAX_CHARGES : charges;
             SoulLanternEntity entity = new SoulLanternEntity(
                     sl, sx, sy, sz, deployedCharges,
                     player != null ? player.getUUID() : null
             );
+            if (infiniteLantern) {
+                entity.setInfinite(true);
+            } else {
+                int siphonLevel = ModEnchantments.getLevel(sl, lanternStack, ModEnchantments.SOUL_SIPHON);
+                if (siphonLevel > 0) {
+                    entity.setSiphonLevel(siphonLevel);
+                }
+            }
+            int lureLevel = ModEnchantments.getLevel(sl, lanternStack, ModEnchantments.SOUL_LURE);
+            if (lureLevel > 0) {
+                entity.setSoulLure(true);
+            }
+            int novaEnchantLevel = ModEnchantments.getLevel(sl, lanternStack, ModEnchantments.LANTERN_NOVA);
+            if (novaEnchantLevel > 0) {
+                entity.setLanternNovaEnchantLevel(novaEnchantLevel);
+            }
             sl.addFreshEntity(entity);
 
             // Keep the lantern in the player's inventory in a disabled/linked state showing live remaining charges!
@@ -232,13 +277,15 @@ public class SoulLanternItem extends Item {
                 if (player.getOffhandItem() == lanternStack
                         && player.getMainHandItem().getItem() instanceof SoulStaffItem) {
                     SoulStaffItem.syncBarFromOffhand(player.getMainHandItem(), player);
-                    player.displayClientMessage(Component.translatable(
-                            "message.soulfire.staff_lantern_deployed", deployedCharges, MAX_CHARGES)
-                            .withStyle(ChatFormatting.AQUA), true);
                 }
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        return this.infinite || super.isFoil(stack);
     }
 
     @Override
@@ -264,11 +311,33 @@ public class SoulLanternItem extends Item {
 
     @Override
     public int getBarColor(ItemStack stack) {
+        if (this.infinite) {
+            return isDeployed(stack) ? 0x8C7AA8 : 0xD46BFF;
+        }
         return isDeployed(stack) ? 0x7B8AA8 : 0x49F0FF;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        if (this.infinite) {
+            if (isDeployed(stack)) {
+                tooltip.add(Component.translatable("tooltip.soulfire.soul_lantern.charges_infinite_deployed")
+                        .withStyle(ChatFormatting.GRAY));
+            } else {
+                tooltip.add(Component.translatable("tooltip.soulfire.soul_lantern.charges_infinite")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+            if (flag.hasShiftDown() || flag.shouldDisplayAllInformation()) {
+                tooltip.add(Component.translatable("tooltip.soulfire.creative_soul_lantern.desc")
+                        .withStyle(ChatFormatting.AQUA));
+            } else {
+                tooltip.add(Component.translatable("tooltip.soulfire.hold_shift",
+                        Component.literal("Shift").withStyle(ChatFormatting.AQUA))
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            }
+            return;
+        }
+
         if (isDeployed(stack)) {
             tooltip.add(Component.translatable("tooltip.soulfire.soul_lantern.charges_deployed", getCharges(stack), MAX_CHARGES)
                     .withStyle(ChatFormatting.GRAY));

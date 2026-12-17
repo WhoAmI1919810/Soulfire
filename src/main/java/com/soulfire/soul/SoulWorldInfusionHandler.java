@@ -2,9 +2,12 @@ package com.soulfire.soul;
 
 import com.soulfire.SoulfireMod;
 import com.soulfire.block.SoulBrazierBlock;
+import com.soulfire.entity.SoulLanternEntity;
+import com.soulfire.item.SoulLanternItem;
 import com.soulfire.registry.ModBlocks;
 import com.soulfire.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -35,12 +39,31 @@ import java.util.Map;
 public final class SoulWorldInfusionHandler {
     private static final int NATURAL_CATALYSIS_GOAL = 30; // 30 checks * 30t = 900t (45s)
     public static final float CRYING_OBSIDIAN_DEPLETE_CHANCE = 0.75F;
-    private static final Map<BlockPos, Integer> NATURAL_CATALYSIS_PROGRESS = new HashMap<>();
+    private static final Map<GlobalPos, Integer> NATURAL_CATALYSIS_PROGRESS = new HashMap<>();
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        NATURAL_CATALYSIS_PROGRESS.clear();
+        SoulLanternItem.clearRuntimeCaches();
+        SoulLanternEntity.clearActiveRegistry();
+    }
 
     @SubscribeEvent
     public static void onEntityTick(EntityTickEvent.Post event) {
         Entity entity = event.getEntity();
         if (entity.level().isClientSide) return;
+
+        // Thrown Trident with Soul Aspect: trail blue Soul Fire flames in flight
+        if (entity instanceof net.minecraft.world.entity.projectile.ThrownTrident trident) {
+            if (trident.level() instanceof ServerLevel sl
+                    && trident.tickCount % 2 == 0
+                    && trident.getDeltaMovement().lengthSqr() > 0.01
+                    && com.soulfire.registry.ModEnchantments.getLevel(sl, trident.getWeaponItem(),
+                            com.soulfire.registry.ModEnchantments.SOUL_ASPECT) > 0) {
+                sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, trident.getX(), trident.getY(), trident.getZ(), 1, 0, 0, 0, 0.01);
+            }
+            return;
+        }
 
         // Arrow-through-Soul-Fire (魂火穿箭)
         if (entity instanceof AbstractArrow arrow && !arrow.isNoPhysics()) {
@@ -78,7 +101,7 @@ public final class SoulWorldInfusionHandler {
             BlockPos cryingPos = findCryingObsidianAbove(level, pos);
             if (cryingPos == null) continue;
 
-            BlockPos key = pos.immutable();
+            GlobalPos key = GlobalPos.of(level.dimension(), pos.immutable());
             int prog = NATURAL_CATALYSIS_PROGRESS.getOrDefault(key, 0) + 1;
             level.sendParticles(ParticleTypes.DRIPPING_OBSIDIAN_TEAR,
                     cryingPos.getX() + 0.5, cryingPos.getY() - 0.05, cryingPos.getZ() + 0.5,
@@ -105,7 +128,7 @@ public final class SoulWorldInfusionHandler {
 
         // Bound map size safely
         if (NATURAL_CATALYSIS_PROGRESS.size() > 64) {
-            Iterator<BlockPos> it = NATURAL_CATALYSIS_PROGRESS.keySet().iterator();
+            Iterator<GlobalPos> it = NATURAL_CATALYSIS_PROGRESS.keySet().iterator();
             for (int i = 0; i < 32 && it.hasNext(); i++) {
                 it.next();
                 it.remove();

@@ -30,6 +30,11 @@ public final class SoulfireClient {
                     (stack, level, entity, seed) -> SoulLanternItem.isDeployed(stack) ? 1.0F : 0.0F
             );
             ItemProperties.register(
+                    ModItems.CREATIVE_SOUL_LANTERN.get(),
+                    ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "deployed"),
+                    (stack, level, entity, seed) -> SoulLanternItem.isDeployed(stack) ? 1.0F : 0.0F
+            );
+            ItemProperties.register(
                     ModItems.SANCTUM_CHART.get(),
                     ResourceLocation.fromNamespaceAndPath(SoulfireMod.MOD_ID, "attuned"),
                     (stack, level, entity, seed) -> SanctumMapItem.isAttuned(stack) ? 1.0F : 0.0F

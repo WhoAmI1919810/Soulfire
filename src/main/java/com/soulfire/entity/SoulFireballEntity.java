@@ -164,6 +164,17 @@ public class SoulFireballEntity extends Projectile implements ItemSupplier {
     }
 
     @Override
+    protected boolean canHitEntity(Entity target) {
+        if (target instanceof SoulLanternEntity lantern) {
+            Entity owner = getOwner();
+            // Player/allied Soul Fireballs pass through deployed Soul Lanterns; hostile fireballs hit Soul Lure lanterns!
+            if (owner instanceof net.minecraft.world.entity.player.Player) return false;
+            if (!lantern.hasSoulLure()) return false;
+        }
+        return super.canHitEntity(target);
+    }
+
+    @Override
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
         if (!(level() instanceof ServerLevel sl)) return;
@@ -223,7 +234,7 @@ public class SoulFireballEntity extends Projectile implements ItemSupplier {
         AABB splash = new AABB(center, center).inflate(2.0);
         Entity owner = getOwner();
         List<LivingEntity> nearby = sl.getEntitiesOfClass(LivingEntity.class, splash,
-                e -> e.isAlive() && e != owner && (owner == null || !e.isAlliedTo(owner)));
+                e -> !(e instanceof SoulLanternEntity) && e.isAlive() && e != owner && (owner == null || !e.isAlliedTo(owner)));
         List<Vec3> arcs = new ArrayList<>();
         for (LivingEntity victim : nearby) {
             SoulBurnHelper.applySoulFire(victim, 80, false);

@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Renders The Soul Sovereign (泣魂执火者) using the exact blueprint 512x512 translucent-capable atlas,
+ * Renders The Soul Sovereign (泣魂执火者) using the exact blueprint 512x512 cutout atlas,
  * plus live Mirror Soul Burst pure-sensory cyan tether line connecting the target's orbiting Soul Burn
  * particles straight to the Boss's blazing chest core!
  */
@@ -46,7 +46,7 @@ public class SoulSovereignRenderer extends MobRenderer<SoulSovereignEntity, Soul
     @Override
     protected RenderType getRenderType(SoulSovereignEntity entity, boolean bodyVisible, boolean translucent, boolean glowing) {
         if (!bodyVisible) return null;
-        return RenderType.entityTranslucent(TEXTURE);
+        return RenderType.entityCutoutNoCull(TEXTURE);
     }
 
     @Override

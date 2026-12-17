@@ -5,6 +5,14 @@
     "soulfire:soul_brazier",
     "soulfire:soul_flame_vent",
     "soulfire:soul_sensor_lantern",
-    "soulfire:soul_runed_obsidian"
+    "soulfire:soul_runed_obsidian",
+    "soulfire:soul_bricks",
+    "soulfire:soul_brick_stairs",
+    "soulfire:soul_brick_slab",
+    "soulfire:soul_brick_wall",
+    "soulfire:chiseled_soul_bricks",
+    "soulfire:soulfire_lamp",
+    "soulfire:soul_grate",
+    "soulfire:soul_veined_basalt"
   ]
 }

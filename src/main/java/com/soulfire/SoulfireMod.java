@@ -4,6 +4,7 @@ import com.soulfire.entity.CinderedSkeletonEntity;
 import com.soulfire.entity.DarkSoulCoreEntity;
 import com.soulfire.entity.SoulBlazeEntity;
 import com.soulfire.entity.SoulFireballEntity;
+import com.soulfire.entity.SoulLanternEntity;
 import com.soulfire.entity.SoulSovereignEntity;
 import com.soulfire.entity.SovereignLanternEntity;
 import com.soulfire.registry.ModAttachments;
@@ -80,6 +81,7 @@ public class SoulfireMod {
         event.put(ModEntities.SOUL_SOVEREIGN.get(), SoulSovereignEntity.createAttributes().build());
         event.put(ModEntities.DARK_SOUL_CORE.get(), DarkSoulCoreEntity.createAttributes().build());
         event.put(ModEntities.SOVEREIGN_LANTERN.get(), SovereignLanternEntity.createAttributes().build());
+        event.put(ModEntities.SOUL_LANTERN.get(), SoulLanternEntity.createAttributes().build());
     }
 
     private void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {

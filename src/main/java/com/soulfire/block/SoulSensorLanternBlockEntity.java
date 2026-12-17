@@ -51,7 +51,7 @@ public class SoulSensorLanternBlockEntity extends BlockEntity {
         Vec3 center = Vec3.atCenterOf(pos);
         AABB box = new AABB(pos).inflate(8.0);
         List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, box, e -> {
-            if (!e.isAlive() || e.isSpectator()) return false;
+            if (e instanceof com.soulfire.entity.SoulLanternEntity || !e.isAlive() || e.isSpectator()) return false;
             return switch (be.mode) {
                 case ALL -> true;
                 case PLAYERS -> e instanceof Player;

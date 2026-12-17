@@ -44,7 +44,10 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -575,12 +578,12 @@ public class SoulSovereignEntity extends Monster {
     @Nullable
     private Player acquireTarget(ServerLevel sl) {
         Vec3 anchor = arenaCenter != null ? Vec3.atCenterOf(arenaCenter) : position();
-        List<Player> players = sl.getEntitiesOfClass(Player.class, new AABB(anchor, anchor).inflate(46.0),
-                p -> p.isAlive() && !p.isCreative() && !p.isSpectator());
-        if (players.isEmpty()) return null;
+        double maxAnchorDistSq = 46.0 * 46.0;
         Player best = null;
         double bestDist = Double.MAX_VALUE;
-        for (Player p : players) {
+        for (ServerPlayer p : sl.players()) {
+            if (!p.isAlive() || p.isCreative() || p.isSpectator()) continue;
+            if (p.position().distanceToSqr(anchor) > maxAnchorDistSq) continue;
             double d = p.distanceToSqr(this);
             if (d < bestDist) {
                 bestDist = d;
@@ -1216,121 +1219,202 @@ public class SoulSovereignEntity extends Monster {
     public void die(DamageSource source) {
         if (!level().isClientSide && level() instanceof ServerLevel sl) {
             this.bossEvent.setProgress(0.0F);
-            // Clean up active enemy summons & summoned minions on defeat (zero drops!)
-            for (DarkSoulCoreEntity core : sl.getEntitiesOfClass(DarkSoulCoreEntity.class, getBoundingBox().inflate(56.0))) {
-                core.discard();
-            }
-            for (SovereignLanternEntity lantern : sl.getEntitiesOfClass(SovereignLanternEntity.class, getBoundingBox().inflate(56.0))) {
-                lantern.discard();
-            }
-            for (CinderedSkeletonEntity sk : sl.getEntitiesOfClass(CinderedSkeletonEntity.class, getBoundingBox().inflate(56.0),
-                    CinderedSkeletonEntity::isBossMinion)) {
-                sl.sendParticles(ParticleTypes.SOUL, sk.getX(), sk.getY() + 0.9, sk.getZ(), 10, 0.3, 0.4, 0.3, 0.04);
-                sk.discard();
-            }
-            for (SoulBlazeEntity bl : sl.getEntitiesOfClass(SoulBlazeEntity.class, getBoundingBox().inflate(56.0),
-                    SoulBlazeEntity::isBossMinion)) {
-                sl.sendParticles(ParticleTypes.SOUL, bl.getX(), bl.getY() + 1.0, bl.getZ(), 12, 0.35, 0.45, 0.35, 0.04);
-                bl.discard();
-            }
-
             if (!rewardChestPlaced) {
                 rewardChestPlaced = true;
-                spawnRewardChest(sl, source);
-            }
+                // Clean up active enemy summons & summoned minions on defeat (zero drops!)
+                for (DarkSoulCoreEntity core : sl.getEntitiesOfClass(DarkSoulCoreEntity.class, getBoundingBox().inflate(56.0))) {
+                    core.discard();
+                }
+                for (SovereignLanternEntity lantern : sl.getEntitiesOfClass(SovereignLanternEntity.class, getBoundingBox().inflate(56.0))) {
+                    lantern.discard();
+                }
+                for (CinderedSkeletonEntity sk : sl.getEntitiesOfClass(CinderedSkeletonEntity.class, getBoundingBox().inflate(56.0),
+                        CinderedSkeletonEntity::isBossMinion)) {
+                    sl.sendParticles(ParticleTypes.SOUL, sk.getX(), sk.getY() + 0.9, sk.getZ(), 10, 0.3, 0.4, 0.3, 0.04);
+                    sk.discard();
+                }
+                for (SoulBlazeEntity bl : sl.getEntitiesOfClass(SoulBlazeEntity.class, getBoundingBox().inflate(56.0),
+                        SoulBlazeEntity::isBossMinion)) {
+                    sl.sendParticles(ParticleTypes.SOUL, bl.getX(), bl.getY() + 1.0, bl.getZ(), 12, 0.35, 0.45, 0.35, 0.04);
+                    bl.discard();
+                }
 
-            PacketDistributor.sendToPlayersNear(sl, null, getX(), getY() + 1.5, getZ(), 64.0,
-                    new SoulBurstVfxPayload(getX(), getY() + 1.5, getZ(), 9.0F, SoulBurstVfxPayload.STYLE_SUPER_BURST, List.of()));
-            sl.playSound(null, getX(), getY() + 1.5, getZ(), SoundEvents.WITHER_DEATH, SoundSource.HOSTILE, 1.3F, 0.9F);
+                spawnRewardChest(sl, source);
+
+                PacketDistributor.sendToPlayersNear(sl, null, getX(), getY() + 1.5, getZ(), 64.0,
+                        new SoulBurstVfxPayload(getX(), getY() + 1.5, getZ(), 9.0F, SoulBurstVfxPayload.STYLE_SUPER_BURST, List.of()));
+                sl.playSound(null, getX(), getY() + 1.5, getZ(), SoundEvents.WITHER_DEATH, SoundSource.HOSTILE, 1.3F, 0.9F);
+            }
         }
         super.die(source);
     }
 
     /**
-     * Manifests a loot-filled reward chest safely on the floor where the Boss falls (never overwriting the Altar!).
-     * First defeat uses {@link #FIRST_KILL_CHEST_LOOT}; subsequent defeats use {@link #REPEAT_KILL_CHEST_LOOT}.
+     * Manifests a loot-filled reward chest safely on the floor where the Boss falls (never overwriting the Altar,
+     * bedrock, existing chests/block entities, or non-air/non-fluid support blocks). If no safe chest location exists,
+     * drops the rolled loot table directly so first-kill rewards are never lost.
      */
     private void spawnRewardChest(ServerLevel sl, DamageSource source) {
-        Entity killer = source.getEntity();
-        Player killerPlayer = killer instanceof Player p ? p : sl.getNearestPlayer(this, 36.0);
+        Player killerPlayer = resolveKillerPlayer(sl, source);
         UUID killerUuid = killerPlayer != null ? killerPlayer.getUUID() : null;
 
-        boolean firstDefeat = SoulSovereignSavedData.get(sl.getServer()).recordDefeatAndCheckFirst(killerUuid);
+        SoulSovereignSavedData savedData = SoulSovereignSavedData.get(sl.getServer());
+        boolean firstDefeat = savedData.isFirstDefeat(killerUuid);
         ResourceKey<LootTable> lootKey = firstDefeat ? FIRST_KILL_CHEST_LOOT : REPEAT_KILL_CHEST_LOOT;
 
         BlockPos spot = findSafeChestSpot(sl, blockPosition());
-        // Guarantee solid ground beneath the chest if Boss died hovering over an open pit/lava
-        BlockPos below = spot.below();
-        if (sl.getBlockState(below).getCollisionShape(sl, below).isEmpty()) {
-            sl.setBlock(below, Blocks.POLISHED_BLACKSTONE.defaultBlockState(), Block.UPDATE_ALL);
-        }
+        if (spot != null) {
+            BlockPos below = spot.below();
+            BlockState belowState = sl.getBlockState(below);
+            if (!belowState.isFaceSturdy(sl, below, Direction.UP)
+                    && (belowState.isAir() || !belowState.getFluidState().isEmpty())) {
+                sl.setBlock(below, Blocks.POLISHED_BLACKSTONE.defaultBlockState(), Block.UPDATE_ALL);
+            }
 
-        Direction facing = Direction.SOUTH;
-        if (killerPlayer != null) {
-            double dx = killerPlayer.getX() - (spot.getX() + 0.5);
-            double dz = killerPlayer.getZ() - (spot.getZ() + 0.5);
-            facing = Direction.getNearest(dx, 0.0, dz);
-            if (facing.getAxis() == Direction.Axis.Y) {
-                facing = Direction.SOUTH;
+            Direction facing = Direction.SOUTH;
+            if (killerPlayer != null) {
+                double dx = killerPlayer.getX() - (spot.getX() + 0.5);
+                double dz = killerPlayer.getZ() - (spot.getZ() + 0.5);
+                facing = Direction.getNearest(dx, 0.0, dz);
+                if (facing.getAxis() == Direction.Axis.Y) {
+                    facing = Direction.SOUTH;
+                }
+            }
+
+            BlockState chestState = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing);
+            if (sl.setBlock(spot, chestState, Block.UPDATE_ALL)
+                    && sl.getBlockEntity(spot) instanceof ChestBlockEntity chest) {
+                chest.setLootTable(lootKey, sl.random.nextLong());
+                chest.setChanged();
+                savedData.recordDefeat(killerUuid);
+
+                double cx = spot.getX() + 0.5, cy = spot.getY() + 0.6, cz = spot.getZ() + 0.5;
+                sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, cx, cy, cz, firstDefeat ? 36 : 22, 0.5, 0.5, 0.5, 0.06);
+                sl.sendParticles(ParticleTypes.SOUL, cx, cy + 0.3, cz, firstDefeat ? 18 : 10, 0.45, 0.45, 0.45, 0.04);
+                sl.playSound(null, spot, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.4F, firstDefeat ? 1.45F : 1.15F);
+                sl.playSound(null, spot, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 1.1F, 0.85F);
+                return;
             }
         }
 
-        BlockState chestState = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing);
-        sl.setBlock(spot, chestState, Block.UPDATE_ALL);
-        BlockEntity be = sl.getBlockEntity(spot);
-        if (be instanceof ChestBlockEntity chest) {
-            chest.setLootTable(lootKey, sl.random.nextLong());
-            chest.setChanged();
+        // Safe fallback: if every nearby block is occupied/indestructible, drop the chest loot table directly!
+        LootTable table = sl.getServer().reloadableRegistries().getLootTable(lootKey);
+        LootParams.Builder params = new LootParams.Builder(sl)
+                .withParameter(LootContextParams.ORIGIN, position().add(0, 0.8, 0));
+        if (killerPlayer != null) {
+            params.withParameter(LootContextParams.THIS_ENTITY, killerPlayer);
+            params.withLuck(killerPlayer.getLuck());
         }
-
-        double cx = spot.getX() + 0.5, cy = spot.getY() + 0.6, cz = spot.getZ() + 0.5;
-        sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, cx, cy, cz, firstDefeat ? 36 : 22, 0.5, 0.5, 0.5, 0.06);
-        sl.sendParticles(ParticleTypes.SOUL, cx, cy + 0.3, cz, firstDefeat ? 18 : 10, 0.45, 0.45, 0.45, 0.04);
-        sl.playSound(null, spot, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.4F, firstDefeat ? 1.45F : 1.15F);
-        sl.playSound(null, spot, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 1.1F, 0.85F);
+        for (net.minecraft.world.item.ItemStack drop : table.getRandomItems(params.create(LootContextParamSets.CHEST))) {
+            if (!drop.isEmpty()) {
+                this.spawnAtLocation(drop, 0.8F);
+            }
+        }
+        savedData.recordDefeat(killerUuid);
+        sl.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.4F, firstDefeat ? 1.45F : 1.15F);
     }
 
+    @Nullable
+    private Player resolveKillerPlayer(ServerLevel sl, DamageSource source) {
+        if (source.getEntity() instanceof Player p && !p.isSpectator()) {
+            return p;
+        }
+        if (this.getKillCredit() instanceof Player p && !p.isSpectator()) {
+            return p;
+        }
+        if (this.lastHurtByPlayer != null && !this.lastHurtByPlayer.isSpectator()) {
+            return this.lastHurtByPlayer;
+        }
+        Player survival = sl.getNearestPlayer(getX(), getY(), getZ(), 36.0, true);
+        if (survival != null) {
+            return survival;
+        }
+        // Fallback for Creative-mode testing while still strictly excluding Spectators
+        Player best = null;
+        double bestDist = 36.0 * 36.0;
+        for (ServerPlayer p : sl.players()) {
+            if (!p.isAlive() || p.isSpectator()) continue;
+            double d = p.distanceToSqr(this);
+            if (d < bestDist) {
+                bestDist = d;
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    @Nullable
     private BlockPos findSafeChestSpot(ServerLevel sl, BlockPos origin) {
-        // Drop vertically onto the nearest solid floor first so chest never floats in mid-air!
+        // Drop vertically onto the nearest sturdy floor first so chest never floats in mid-air
         BlockPos grounded = origin;
         for (int dy = 0; dy <= 8; dy++) {
             BlockPos check = origin.below(dy);
-            BlockState below = sl.getBlockState(check.below());
-            if (!below.getCollisionShape(sl, check.below()).isEmpty()) {
+            BlockPos belowPos = check.below();
+            if (sl.getBlockState(belowPos).isFaceSturdy(sl, belowPos, Direction.UP)) {
                 grounded = check;
                 break;
             }
         }
 
+        // Pass 1: strongly prefer positions already resting on sturdy ground
         for (int r = 0; r <= 4; r++) {
             for (int dy : new int[]{0, 1, -1}) {
                 for (int dx = -r; dx <= r; dx++) {
                     for (int dz = -r; dz <= r; dz++) {
                         if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
                         BlockPos cand = grounded.offset(dx, dy, dz);
-                        if (canPlaceRewardChest(sl, cand)) {
+                        if (canPlaceRewardChest(sl, cand, true)) {
                             return cand;
                         }
                     }
                 }
             }
         }
-        return grounded.above();
+
+        // Pass 2: allow placing a blackstone pedestal beneath the chest ONLY if below is pure air or fluid
+        for (int r = 0; r <= 4; r++) {
+            for (int dy : new int[]{0, 1, -1}) {
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                        BlockPos cand = grounded.offset(dx, dy, dz);
+                        if (canPlaceRewardChest(sl, cand, false)) {
+                            return cand;
+                        }
+                    }
+                }
+            }
+        }
+        return null;
     }
 
-    private static boolean canPlaceRewardChest(ServerLevel sl, BlockPos pos) {
+    private static boolean canPlaceRewardChest(ServerLevel sl, BlockPos pos, boolean requireSturdyBelow) {
+        if (pos.getY() < sl.getMinBuildHeight() + 1 || pos.getY() >= sl.getMaxBuildHeight() - 1) {
+            return false;
+        }
         BlockState here = sl.getBlockState(pos);
+        if (here.hasBlockEntity() || here.getDestroySpeed(sl, pos) < 0.0F) return false;
         if (!here.isAir() && !here.canBeReplaced()) return false;
-        if (here.is(ModBlocks.CRYING_SOUL_ALTAR.get())) return false;
-        BlockState below = sl.getBlockState(pos.below());
+        if (here.is(ModBlocks.CRYING_SOUL_ALTAR.get()) || here.is(Blocks.CHEST)) return false;
+
+        BlockPos belowPos = pos.below();
+        BlockState below = sl.getBlockState(belowPos);
         if (below.is(ModBlocks.CRYING_SOUL_ALTAR.get()) || below.is(Blocks.CHEST)) return false;
-        // Avoid placing directly adjacent to an existing chest so it never merges into a weird double chest
+        // Avoid placing directly adjacent to an existing chest so it never merges into a double chest
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             if (sl.getBlockState(pos.relative(dir)).is(Blocks.CHEST)) {
                 return false;
             }
         }
-        return !below.getCollisionShape(sl, pos.below()).isEmpty() || pos.getY() >= sl.getMinBuildHeight() + 2;
+        if (below.isFaceSturdy(sl, belowPos, Direction.UP)) {
+            return true;
+        }
+        if (requireSturdyBelow) {
+            return false;
+        }
+        return !below.hasBlockEntity()
+                && below.getDestroySpeed(sl, belowPos) >= 0.0F
+                && (below.isAir() || !below.getFluidState().isEmpty());
     }
 
     @Override
